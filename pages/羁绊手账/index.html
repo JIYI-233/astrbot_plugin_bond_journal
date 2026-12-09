@@ -15,29 +15,31 @@
 
   <div class="app-frame">
     <!-- Frosted Glass Header -->
-    <header class="glass-header">
-      <div class="brand-cluster">
-        <div class="brand-emblem">✦</div>
-        <div class="brand-text">
-          <strong>羁绊手账</strong>
-          <span>Bond Journal</span>
+    <div class="header-stick-wrap">
+      <header class="glass-header">
+        <div class="brand-cluster">
+          <div class="brand-emblem">✦</div>
+          <div class="brand-text">
+            <strong>羁绊手账</strong>
+            <span>Bond Journal</span>
+          </div>
         </div>
-      </div>
 
-      <nav class="seg-nav" role="tablist">
-        <button class="seg-item active" data-tab="archives">羁绊档案</button>
-        <button class="seg-item" data-tab="rules">阶段与心事</button>
-        <button class="seg-item" data-tab="settings">设置</button>
-      </nav>
+        <nav class="seg-nav" role="tablist">
+          <button class="seg-item active" data-tab="archives">羁绊档案</button>
+          <button class="seg-item" data-tab="rules">阶段与心事</button>
+          <button class="seg-item" data-tab="settings">设置</button>
+        </nav>
 
-      <div class="header-actions">
-        <button id="btnFlushNow" class="pill-action" title="立即结算待评估对话">
-          <span class="pulse-dot" id="pendingDot"></span>
-          <span>待结算 <b id="statPending">0</b></span>
-        </button>
-        <button id="themeToggle" class="icon-btn" title="切换日/夜间模式">☾</button>
-      </div>
-    </header>
+        <div class="header-actions">
+          <button id="btnFlushNow" class="pill-action" title="立即结算待评估对话">
+            <span class="pulse-dot" id="pendingDot"></span>
+            <span>待结算 <b id="statPending">0</b></span>
+          </button>
+          <button id="themeToggle" class="icon-btn" title="切换日/夜间模式">☾</button>
+        </div>
+      </header>
+    </div>
 
     <!-- VIEW 1: MASTER-DETAIL ARCHIVES -->
     <section id="view-archives" class="view active">
