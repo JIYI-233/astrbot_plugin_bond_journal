@@ -1,0 +1,25 @@
+name: astrbot_plugin_bond_journal
+display_name: 羁绊手账
+author: JIYI-233
+license: MIT
+version: 0.1.0
+repo: https://github.com/JIYI-233/astrbot_plugin_bond_journal
+description: 新一代 AstrBot 深度陪伴关系与好感度插件：主好感 + 亲密/信任/熟悉三维 + 短期情绪温度、后台异步独立模型聚合评估、防刷分边际递减、主对话精简关系注入、Playwright 高颜值羁绊档案卡与治愈系手账侧边栏 WebUI。
+desc: 多维关系好感度引擎 + 独立异步评审 + 治愈系手账卡片与侧边栏 WebUI。
+help: |
+  常用指令：
+  - /好感 或 /羁绊：生成并查看当前用户的精美羁绊档案卡
+  - /好感榜 或 /羁绊榜：查看当前群聊的轻量好感排行榜卡片
+  更多精细管理（手动微调、里程碑时间轴、8 级阶段自定义、独立评审模型配置）请前往 AstrBot 左侧边栏「羁绊手账」面板。
+category: AI 增强
+tags:
+  - 好感度
+  - 陪伴
+  - 角色扮演
+  - 羁绊手账
+support_platforms:
+  - aiocqhttp
+  - qq_official
+  - qq_official_webhook
+  - telegram
+  - wechat_native

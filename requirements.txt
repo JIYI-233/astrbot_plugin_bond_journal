@@ -1,0 +1,3 @@
+# Playwright is optional: when installed with Chromium it renders high-res HTML/CSS cards;
+# otherwise the plugin gracefully falls back to AstrBot html_render or clean text cards.
+# playwright>=1.45.0

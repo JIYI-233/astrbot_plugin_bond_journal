@@ -1,0 +1,104 @@
+{
+  "enabled": {
+    "description": "启用羁绊手账插件",
+    "type": "bool",
+    "default": true
+  },
+  "evaluator_provider_id": {
+    "description": "后台好感度独立评审模型 Provider ID（强烈建议填写便宜快模型，留空则跟随 AstrBot 默认模型）",
+    "type": "string",
+    "default": ""
+  },
+  "batch_turns": {
+    "description": "触发一次后台聚合评估的累积对话轮数",
+    "type": "int",
+    "default": 4
+  },
+  "idle_seconds": {
+    "description": "对话静默多少秒后自动触发一次未结算对话的聚合评估",
+    "type": "int",
+    "default": 300
+  },
+  "private_weight": {
+    "description": "私聊场景好感度权重系数",
+    "type": "float",
+    "default": 1.0
+  },
+  "group_weight": {
+    "description": "群聊场景好感度权重系数",
+    "type": "float",
+    "default": 0.35
+  },
+  "daily_affinity_cap": {
+    "description": "单用户每日主好感正向净增长软上限",
+    "type": "float",
+    "default": 35.0
+  },
+  "mood_half_life_hours": {
+    "description": "短期情绪温度向 0 自然衰减的半衰期（小时）",
+    "type": "float",
+    "default": 12.0
+  },
+  "notify_on_breakthrough": {
+    "description": "仅在关系阶段晋级或触发重要里程碑时，在聊天中发送精致提示卡片",
+    "type": "bool",
+    "default": true
+  },
+  "inject_prompt_context": {
+    "description": "在主模型回复前注入精简的 <bond_context> 关系摘要",
+    "type": "bool",
+    "default": true
+  },
+  "card_theme": {
+    "description": "羁绊卡片默认视觉主题（light / dark）",
+    "type": "string",
+    "default": "light",
+    "options": ["light", "dark"]
+  },
+  "card_accent": {
+    "description": "羁绊卡片主题强调色（sage / peach / lavender / sky）",
+    "type": "string",
+    "default": "sage",
+    "options": ["sage", "peach", "lavender", "sky"]
+  },
+  "private_only_min_level": {
+    "description": "仅允许在私聊解锁的最低关系阶段（默认 6，设为 0 关闭）",
+    "type": "int",
+    "default": 6
+  },
+  "exclusive_mode": {
+    "description": "开启高阶单人专属关系排他锁（默认 Lv.7 及以上仅限单人持有）",
+    "type": "bool",
+    "default": true
+  },
+  "exclusive_min_level": {
+    "description": "单人专属关系锁生效的最低阶段（默认 7）",
+    "type": "int",
+    "default": 7
+  },
+  "exclusive_user_id": {
+    "description": "手动指定专属羁绊对象 QQ 号（留空则由第一位达成条件者获得）",
+    "type": "string",
+    "default": ""
+  },
+  "sulking_threshold": {
+    "description": "触发「委屈 / 生闷气」状态的情绪温度阈值（默认 -40）",
+    "type": "float",
+    "default": -40.0
+  },
+  "reconcile_trust_bonus": {
+    "description": "从委屈状态被认真哄好后额外奖励的信任度（默认 +3.0）",
+    "type": "float",
+    "default": 3.0
+  },
+  "block_vague_reason": {
+    "description": "拦截空泛氛围理由（如仅写“聊得很开心”）的正向加分",
+    "type": "bool",
+    "default": true
+  },
+  "block_begging_affinity": {
+    "description": "拦截用户直接索要/要求拉满好感度的正向加分",
+    "type": "bool",
+    "default": true
+  }
+}
