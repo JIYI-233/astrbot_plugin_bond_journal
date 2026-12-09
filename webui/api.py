@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from core.engine import BondEngine, mood_label, next_stage_progress, resolve_stage
-from core.models import EngineConfig, Milestone, SecretItem, StageConfig
-from render.card_renderer import render_profile_card_html
+from ..core.engine import BondEngine, mood_label, next_stage_progress, resolve_stage
+from ..core.models import EngineConfig, Milestone, SecretItem, StageConfig
+from ..render.card_renderer import render_profile_card_html
 
 PREFIX = "/astrbot_plugin_bond_journal"
 

@@ -11,12 +11,12 @@ from astrbot.api import AstrBotConfig, logger
 from astrbot.api.event import AstrMessageEvent, MessageEventResult, filter
 from astrbot.api.star import Context, Star, StarTools, register
 
-from core.engine import BondEngine
-from core.evaluator import BatchBondEvaluator
-from core.models import ApplyOutcome, EngineConfig
-from core.prompt_injector import build_bond_context
-from core.storage import BondStorage
-from render.card_renderer import (
+from .core.engine import BondEngine
+from .core.evaluator import BatchBondEvaluator
+from .core.models import ApplyOutcome, EngineConfig
+from .core.prompt_injector import build_bond_context
+from .core.storage import BondStorage
+from .render.card_renderer import (
     PlaywrightCardRenderer,
     render_breakthrough_card_html,
     render_breakthrough_text,
@@ -25,7 +25,7 @@ from render.card_renderer import (
     render_profile_card_html,
     render_profile_card_text,
 )
-from webui.api import BondWebAPI
+from .webui.api import BondWebAPI
 
 
 @register(

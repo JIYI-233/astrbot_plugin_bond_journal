@@ -7,11 +7,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+if str(ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(ROOT.parent))
 
-from core.models import ApplyOutcome, BondEvent, BondProfile, DEFAULT_STAGES, Milestone
-from render.card_renderer import (
+from astrbot_plugin_bond_journal.core.models import ApplyOutcome, BondEvent, BondProfile, DEFAULT_STAGES, Milestone
+from astrbot_plugin_bond_journal.render.card_renderer import (
     render_breakthrough_card_html,
     render_breakthrough_text,
     render_leaderboard_card_html,

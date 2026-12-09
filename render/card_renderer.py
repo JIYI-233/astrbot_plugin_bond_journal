@@ -9,8 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.engine import mood_label, next_stage_progress, resolve_stage
-from core.models import ApplyOutcome, BondEvent, BondProfile, Milestone, StageConfig, parse_iso
+from ..core.engine import mood_label, next_stage_progress, resolve_stage
+from ..core.models import ApplyOutcome, BondEvent, BondProfile, Milestone, StageConfig, parse_iso
 
 ACCENTS: dict[str, dict[str, str]] = {
     "sage": {"primary": "#5B8A72", "soft": "#E6F0EA", "soft_dark": "#23362C", "ring": "#7FB096"},
