@@ -1,5 +1,5 @@
 (() => {
-  const API = "/api/astrbot_plugin_bond_journal";
+  const PLUGIN_NAME = "astrbot_plugin_bond_journal";
   const state = {
     overview: null,
     selected: null,
@@ -10,31 +10,80 @@
 
   const $ = (id) => document.getElementById(id);
 
+  function safeStorageGet(key, fallback) {
+    try {
+      return window.localStorage ? window.localStorage.getItem(key) || fallback : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(key, val);
+    } catch (_) {}
+  }
+
+  function getBridge() {
+    return window.AstrBotPluginPage || null;
+  }
+
+  async function waitForBridge(timeoutMs = 2500) {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const b = getBridge();
+      if (b && typeof b.ready === "function") {
+        try { await b.ready(); } catch (_) {}
+        return b;
+      }
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    return getBridge();
+  }
+
   function toast(msg) {
     const el = $("toast");
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+    toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
   }
 
-  async function apiGet(path) {
-    const res = await fetch(API + path, { credentials: "same-origin" });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "请求失败");
-    return json.data;
+  function unwrapResponse(json) {
+    if (json && typeof json === "object" && "ok" in json) {
+      if (!json.ok) throw new Error(json.error || "请求失败");
+      return json.data;
+    }
+    return json;
   }
 
-  async function apiPost(path, body) {
-    const res = await fetch(API + path, {
+  async function apiGet(endpoint, params = {}) {
+    const clean = endpoint.replace(/^\/+/, "");
+    const bridge = getBridge();
+    if (bridge && typeof bridge.apiGet === "function") {
+      const res = await bridge.apiGet(clean, params);
+      return unwrapResponse(res);
+    }
+    const qs = new URLSearchParams(params).toString();
+    const url = `/api/${PLUGIN_NAME}/${clean}${qs ? "?" + qs : ""}`;
+    const res = await fetch(url, { credentials: "same-origin" });
+    return unwrapResponse(await res.json());
+  }
+
+  async function apiPost(endpoint, body = {}) {
+    const clean = endpoint.replace(/^\/+/, "");
+    const bridge = getBridge();
+    if (bridge && typeof bridge.apiPost === "function") {
+      const res = await bridge.apiPost(clean, body);
+      return unwrapResponse(res);
+    }
+    const res = await fetch(`/api/${PLUGIN_NAME}/${clean}`, {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "保存失败");
-    return json.data;
+    return unwrapResponse(await res.json());
   }
 
   function esc(s) {
@@ -50,22 +99,25 @@
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.accent = accent;
     $("themeToggle").textContent = theme === "dark" ? "☀ 日间模式" : "☾ 夜间模式";
-    localStorage.setItem("bj_theme", theme);
-    localStorage.setItem("bj_accent", accent);
+    safeStorageSet("bj_theme", theme);
+    safeStorageSet("bj_accent", accent);
     refreshPreview();
   }
 
-  function refreshPreview() {
+  async function refreshPreview() {
     const frame = $("cardPreviewFrame");
     if (!frame) return;
     const theme = document.documentElement.dataset.theme || "light";
     const accent = document.documentElement.dataset.accent || "sage";
-    const q = new URLSearchParams({ theme, accent });
+    const params = { theme, accent };
     if (state.selected) {
-      q.set("role_key", state.selected.role_key);
-      q.set("user_id", state.selected.user_id);
+      params.role_key = state.selected.role_key;
+      params.user_id = state.selected.user_id;
     }
-    frame.src = `${API}/preview_card?${q.toString()}`;
+    try {
+      const data = await apiGet("preview_card", params);
+      if (data && data.html) frame.srcdoc = data.html;
+    } catch (_) {}
   }
 
   function renderRadarSvg(intimacy, trust, familiarity) {
@@ -103,10 +155,10 @@
   }
 
   async function loadOverview() {
-    const q = new URLSearchParams();
-    if ($("scopeFilter").value) q.set("scope", $("scopeFilter").value);
-    if ($("searchInput").value.trim()) q.set("search", $("searchInput").value.trim());
-    const data = await apiGet(`/overview?${q.toString()}`);
+    const params = {};
+    if ($("scopeFilter").value) params.scope = $("scopeFilter").value;
+    if ($("searchInput").value.trim()) params.search = $("searchInput").value.trim();
+    const data = await apiGet("overview", params);
     state.overview = data;
     state.stages = data.stages || [];
     state.secrets = data.secrets || [];
@@ -150,7 +202,7 @@
   }
 
   async function openProfile(roleKey, userId) {
-    const data = await apiGet(`/profile?role_key=${encodeURIComponent(roleKey)}&user_id=${encodeURIComponent(userId)}`);
+    const data = await apiGet("profile", { role_key: roleKey, user_id: userId });
     const p = data.profile;
     state.selected = p;
     switchTab("detail");
@@ -310,15 +362,34 @@
     $("searchInput").addEventListener("input", () => loadOverview());
     $("scopeFilter").addEventListener("change", () => loadOverview());
 
-    $("btnNewProfile").addEventListener("click", async () => {
-      const uid = prompt("请输入用户 QQ 号（user_id）：");
-      if (!uid) return;
-      const nick = prompt("请输入昵称（可留空）：") || "";
+    $("btnNewProfile").addEventListener("click", () => {
+      $("newProfileBox").classList.toggle("hidden");
+    });
+    $("btnCancelNewProfile").addEventListener("click", () => {
+      $("newProfileBox").classList.add("hidden");
+    });
+    $("btnCreateProfileConfirm").addEventListener("click", async () => {
+      const uid = $("npUserId").value.trim();
+      if (!uid) {
+        toast("请先填写用户 QQ 号");
+        return;
+      }
+      const nick = $("npNickname").value.trim();
+      const addr = $("npAddress").value.trim();
+      const aff = Number($("npAffinity").value || 0);
       const roleKey = (state.overview?.roles?.[0]) || "bot:default";
-      await apiPost("/profile/update", { role_key: roleKey, user_id: uid.trim(), patch: { nickname: nick.trim() }, reason: "手动建档" });
+      await apiPost("profile/update", {
+        role_key: roleKey,
+        user_id: uid,
+        patch: { nickname: nick, custom_address: addr, affinity: aff, has_private_interaction: true },
+        reason: "手动建档",
+      });
+      $("npUserId").value = $("npNickname").value = $("npAddress").value = "";
+      $("npAffinity").value = "0";
+      $("newProfileBox").classList.add("hidden");
       toast("建档成功");
       await loadOverview();
-      openProfile(roleKey, uid.trim());
+      openProfile(roleKey, uid);
     });
 
     $("editForm").addEventListener("submit", async (ev) => {
@@ -431,13 +502,13 @@
     });
 
     $("btnExportSeed").addEventListener("click", async () => {
-      const data = await apiGet("/export?kind=seed");
+      const data = await apiGet("export", { kind: "seed" });
       downloadJson(`bond-journal-seed-${new Date().toISOString().slice(0, 10)}.json`, data);
       toast("已导出种子包（不含隐私数据）");
     });
 
     $("btnExportGrowth").addEventListener("click", async () => {
-      const data = await apiGet("/export?kind=growth");
+      const data = await apiGet("export", { kind: "growth" });
       downloadJson(`bond-journal-growth-${new Date().toISOString().slice(0, 10)}.json`, data);
       toast("已导出生长备份包");
     });
@@ -474,7 +545,8 @@
   }
 
   async function init() {
-    applyTheme(localStorage.getItem("bj_theme") || "light", localStorage.getItem("bj_accent") || "sage");
+    await waitForBridge();
+    applyTheme(safeStorageGet("bj_theme", "light"), safeStorageGet("bj_accent", "sage"));
     bindEvents();
     await loadProviders();
     await loadOverview();

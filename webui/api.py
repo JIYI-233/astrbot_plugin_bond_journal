@@ -248,8 +248,6 @@ class BondWebAPI:
         return _json_ok({"providers": providers})
 
     async def preview_card(self):
-        from quart import Response
-
         role_key = self._query_arg("role_key")
         user_id = self._query_arg("user_id")
         cfg = self.engine.storage.load_config()
@@ -259,7 +257,7 @@ class BondWebAPI:
 
         profile = self.engine.storage.get_profile(role_key, user_id) if (role_key and user_id) else None
         if profile is None:
-            from core.models import BondProfile
+            from ..core.models import BondProfile
             profile = BondProfile(
                 role_key="demo",
                 user_id="839423784",
@@ -273,7 +271,9 @@ class BondWebAPI:
                 stage_level=5,
                 active_days=23,
                 streak_days=9,
-                latest_note="今天和前辈一起看雪霜糖，心里暖呼呼的～",
+                stable_impression="总是认真记住小习惯与约定的可靠前辈，每次一起聊天都会让心里变得很踏实。",
+                tags=["前辈", "深夜烤肉搭子", "撒糖日常"],
+                latest_note="今天和前辈一起吃烤肉，心里暖呼呼的～",
             )
             milestones = [
                 Milestone(1, "demo", "839423784", "stage_up", "关系突破 · 彼此信赖", "迈入彼此信赖", "", 5, 502.0, "2026-12-05T12:00:00+00:00"),
@@ -281,8 +281,14 @@ class BondWebAPI:
             ]
             trend = [{"day": f"12-{i:02d}", "affinity": 480 + i * 9} for i in range(1, 11)]
             eff_mood = 42.0
+            is_exclusive = True
+            sulking_active = False
+            holder = "839423784"
         else:
-            eff_mood = self.engine.current_mood(profile)
+            holder = self.engine.effective_exclusive_holder(role_key, config=cfg)
+            eff_mood = self.engine.current_mood(profile, config=cfg)
+            sulking_active = self.engine.is_sulking_active(profile, config=cfg)
+            is_exclusive = bool(cfg.exclusive_mode and profile.stage_level >= cfg.exclusive_min_level and (not holder or holder == profile.user_id))
             milestones = self.engine.storage.list_milestones(role_key, user_id, limit=2)
             trend = self.engine.storage.get_daily_trend(role_key, user_id, days=14)
 
@@ -295,5 +301,9 @@ class BondWebAPI:
             role_name=role_key or "西格莉卡",
             theme=theme,
             accent=accent,
+            config=cfg,
+            exclusive_holder_id=holder,
+            is_exclusive=is_exclusive,
+            sulking_active=sulking_active,
         )
-        return Response(doc, mimetype="text/html; charset=utf-8")
+        return _json_ok({"html": doc})

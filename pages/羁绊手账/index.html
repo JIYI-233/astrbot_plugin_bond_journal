@@ -64,6 +64,22 @@
           <button id="btnNewProfile" class="btn-primary">＋ 手动建档 / 迁移录入</button>
         </div>
 
+        <div id="newProfileBox" class="paper-card hidden" style="margin-bottom:16px;">
+          <div class="section-head" style="margin-bottom:10px;">
+            <h3>手动建档 / 初始好感录入</h3>
+            <button type="button" id="btnCancelNewProfile" class="btn-ghost small">收起</button>
+          </div>
+          <div class="form-grid">
+            <label>用户 QQ 号（必填）<input id="npUserId" type="text" placeholder="如：839423784" /></label>
+            <label>昵称<input id="npNickname" type="text" placeholder="如：星落汐" /></label>
+            <label>专属称呼<input id="npAddress" type="text" placeholder="如：前辈" /></label>
+            <label>初始好感度<input id="npAffinity" type="number" step="1" min="0" value="0" /></label>
+            <div class="form-actions full">
+              <button type="button" id="btnCreateProfileConfirm" class="btn-primary">确认建档并进入编辑</button>
+            </div>
+          </div>
+        </div>
+
         <div id="profileGrid" class="profile-grid"></div>
       </section>
 
