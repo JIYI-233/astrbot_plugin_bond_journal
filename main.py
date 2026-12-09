@@ -95,7 +95,12 @@ class BondJournalPlugin(Star):
                 prompt=user_prompt,
                 system_prompt=system_prompt,
             )
-            return str(getattr(resp, "completion_text", "") or "")
+            text = str(getattr(resp, "completion_text", "") or "")
+            if not text:
+                logger.warning("[BondJournal] 后台评审模型返回空文本")
+            else:
+                logger.info("[BondJournal] 后台好感度评估已返回 (%d chars)", len(text))
+            return text
         except Exception as exc:
             logger.warning("[BondJournal] 后台好感度评估调用失败: %s", exc)
             return ""

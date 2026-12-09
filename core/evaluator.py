@@ -241,9 +241,10 @@ class BatchBondEvaluator:
             buf = self._buffers.pop(key, None)
             if buf is None or not buf.turns:
                 return None
-            if buf.idle_task and not buf.idle_task.done():
+            current_task = asyncio.current_task()
+            if buf.idle_task and buf.idle_task is not current_task and not buf.idle_task.done():
                 buf.idle_task.cancel()
-                buf.idle_task = None
+            buf.idle_task = None
 
             profile = self.engine.storage.get_or_create_profile(
                 buf.role_key,
