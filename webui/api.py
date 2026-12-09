@@ -44,6 +44,7 @@ class BondWebAPI:
             (f"{PREFIX}/secrets/save", self.secrets_save, ["POST"], "保存角色心事门控列表"),
             (f"{PREFIX}/export", self.export_bundle, ["GET"], "导出种子包或生长包"),
             (f"{PREFIX}/import", self.import_bundle, ["POST"], "导入种子包或生长包"),
+            (f"{PREFIX}/flush", self.flush_pending, ["POST"], "立即结算待评估对话"),
             (f"{PREFIX}/providers", self.list_providers, ["GET"], "可用模型列表"),
             (f"{PREFIX}/preview_card", self.preview_card, ["GET"], "实时预览羁绊卡片"),
         ]
@@ -235,6 +236,13 @@ class BondWebAPI:
             return _json_err("无法识别的导入包类型（需为 bond_journal_seed 或 bond_journal_growth）")
         except ValueError as exc:
             return _json_err(str(exc))
+
+    async def flush_pending(self):
+        ev = getattr(self.plugin, "evaluator", None)
+        if ev is None:
+            return _json_ok({"flushed": 0})
+        outcomes = await ev.flush_all()
+        return _json_ok({"flushed": len(outcomes)})
 
     async def list_providers(self):
         ctx = getattr(self.plugin, "context", None)

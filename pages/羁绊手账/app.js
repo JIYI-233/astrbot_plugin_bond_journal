@@ -37,7 +37,7 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+    toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
   }
 
   function unwrap(json) {
@@ -73,6 +73,15 @@
     return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   }
 
+  function avatarHtml(uid, name, cls) {
+    const initial = esc((name || uid || "友")[0].toUpperCase());
+    if (/^\d{5,13}$/.test(String(uid || ""))) {
+      const src = `https://q1.qlogo.cn/g?b=qq&nk=${encodeURIComponent(uid)}&s=160`;
+      return `<img class="${cls}" src="${src}" alt="${initial}" onerror="this.outerHTML='<div class=${cls}>${initial}</div>'" />`;
+    }
+    return `<div class="${cls}">${initial}</div>`;
+  }
+
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
     $("themeToggle").textContent = theme === "dark" ? "☀" : "☾";
@@ -80,45 +89,67 @@
   }
 
   function switchTab(name) {
-    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll(".seg-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${name}`));
   }
 
   function renderRadarSvg(intimacy, trust, familiarity) {
     const cx = 95, cy = 88, r = 54;
     const angles = [-90, 30, 150];
-    const vals = [intimacy, trust, familiarity].map((v) => Math.max(0.1, Math.min(1, (Number(v) || 0) / 100)));
+    const vals = [intimacy, trust, familiarity].map((v) => Math.max(0.12, Math.min(1, (Number(v) || 0) / 100)));
     const pt = (a, rad) => [cx + rad * Math.cos((a * Math.PI) / 180), cy + rad * Math.sin((a * Math.PI) / 180)];
     const rings = [0.33, 0.66, 1].map((f) =>
-      `<polygon points="${angles.map((a) => pt(a, r * f).map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--border)" stroke-width="1"/>`
+      `<polygon points="${angles.map((a) => pt(a, r * f).map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`
     ).join("");
-    const poly = angles.map((a, i) => pt(a, r * vals[i]).map((n) => n.toFixed(1)).join(",")).join(" ");
-    return `<svg viewBox="0 0 190 165" width="175" height="150">
-      ${rings}
-      <polygon points="${poly}" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="2"/>
-      <text x="95" y="16" text-anchor="middle" font-size="11" fill="var(--muted)">亲密 ${Math.round(intimacy)}</text>
-      <text x="155" y="140" text-anchor="middle" font-size="11" fill="var(--muted)">信任 ${Math.round(trust)}</text>
-      <text x="35" y="140" text-anchor="middle" font-size="11" fill="var(--muted)">熟悉 ${Math.round(familiarity)}</text>
+    const axes = angles.map((a) => {
+      const [x, y] = pt(a, r);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+    }).join("");
+    const coords = angles.map((a, i) => pt(a, r * vals[i]));
+    const poly = coords.map((c) => c.map((n) => n.toFixed(1)).join(",")).join(" ");
+    const dots = coords.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--accent)" stroke="var(--glass-strong)" stroke-width="1.5"/>`).join("");
+    return `<svg viewBox="0 0 190 165" width="182" height="156">
+      ${rings}${axes}
+      <polygon points="${poly}" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/>
+      ${dots}
+      <text x="95" y="16" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="500">亲密 ${Math.round(intimacy)}</text>
+      <text x="156" y="140" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="500">信任 ${Math.round(trust)}</text>
+      <text x="34" y="140" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="500">熟悉 ${Math.round(familiarity)}</text>
     </svg>`;
   }
 
-  function renderTrendSvg(trend) {
-    if (!trend || !trend.length) return `<div class="muted sm" style="padding:52px 0;">暂无趋势数据</div>`;
+  function renderSmoothTrendSvg(trend) {
+    if (!trend || !trend.length) return `<div class="micro-hint">暂无趋势数据</div>`;
     const vals = trend.map((t) => Number(t.affinity) || 0);
     const min = Math.min(...vals), max = Math.max(...vals);
     const span = Math.max(1, max - min);
-    const w = 240, h = 128, pad = 12;
-    const pts = vals.map((v, i) => {
-      const x = vals.length > 1 ? pad + ((w - 2 * pad) * i) / (vals.length - 1) : w / 2;
-      const y = h - pad - ((v - min) / span) * (h - 2 * pad);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    });
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="128">
-      <polyline points="${pts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    const w = 300, h = 136, padX = 12, padY = 14;
+    const pts = vals.map((v, i) => [
+      vals.length > 1 ? padX + ((w - 2 * padX) * i) / (vals.length - 1) : w / 2,
+      h - padY - ((v - min) / span) * (h - 2 * padY),
+    ]);
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) {
+      const prev = pts[i - 1], curr = pts[i];
+      const mx = ((prev[0] + curr[0]) / 2).toFixed(1);
+      d += ` C ${mx} ${prev[1].toFixed(1)}, ${mx} ${curr[1].toFixed(1)}, ${curr[0].toFixed(1)} ${curr[1].toFixed(1)}`;
+    }
+    const last = pts[pts.length - 1];
+    const areaD = `${d} L ${last[0].toFixed(1)} ${h - padY} L ${pts[0][0].toFixed(1)} ${h - padY} Z`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="136">
+      <defs>
+        <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#trendGrad)"/>
+      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="var(--accent)" stroke="var(--glass-strong)" stroke-width="2"/>
     </svg>`;
   }
 
-  async function loadOverview() {
+  async function loadOverview(autoSelect = false) {
     const params = {};
     if ($("scopeFilter").value) params.scope = $("scopeFilter").value;
     if ($("searchInput").value.trim()) params.search = $("searchInput").value.trim();
@@ -132,32 +163,34 @@
     $("statPrivate").textContent = data.summary.private_count;
     $("statGroup").textContent = data.summary.group_count;
     $("statPending").textContent = data.summary.pending_turns;
+    $("pendingDot").classList.toggle("hot", Number(data.summary.pending_turns) > 0);
 
-    const grid = $("profileGrid");
+    const list = $("peopleList");
     if (!data.profiles.length) {
-      grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">还没有羁绊档案，聊几句或点击上方「手动建档」开始吧～</div>`;
+      list.innerHTML = `<div class="micro-hint" style="padding:18px 8px;text-align:center;">暂无人物档案</div>`;
     } else {
-      grid.innerHTML = data.profiles.map((p) => `
-        <div class="p-card" data-role="${esc(p.role_key)}" data-uid="${esc(p.user_id)}">
-          <div class="p-top">
-            <div>
-              <div class="p-name">${esc(p.nickname || p.user_id)}</div>
-              <div class="muted sm" style="margin-top:2px;">${p.last_scope === "group" ? "群聊" : "私聊"} · 陪伴 ${p.active_days} 天</div>
+      list.innerHTML = data.profiles.map((p) => {
+        const active = state.selected && state.selected.role_key === p.role_key && state.selected.user_id === p.user_id;
+        return `
+          <div class="person-item ${active ? "active" : ""}" data-role="${esc(p.role_key)}" data-uid="${esc(p.user_id)}">
+            ${avatarHtml(p.user_id, p.nickname, "avatar-sm")}
+            <div class="person-info">
+              <div class="person-name">${esc(p.nickname || p.user_id)}</div>
+              <div class="person-sub">
+                <i class="mini-dot" style="background:${esc(p.badge_color)}"></i>
+                <span>${esc(p.stage_name)}</span>
+              </div>
             </div>
-            <span class="stage-pill" style="background:${esc(p.badge_color)}">${esc(p.stage_name)}</span>
+            <div class="person-score">${Number(p.affinity).toFixed(0)}</div>
           </div>
-          <div class="p-score">${Number(p.affinity).toFixed(1)}</div>
-          <div class="p-dims">
-            <span>亲密 ${Math.round(p.intimacy)}</span>
-            <span>信任 ${Math.round(p.trust)}</span>
-            <span>熟悉 ${Math.round(p.familiarity)}</span>
-          </div>
-          ${p.stable_impression || p.latest_note ? `<div class="p-note">${esc(p.stable_impression || p.latest_note)}</div>` : ""}
-        </div>
-      `).join("");
-      grid.querySelectorAll(".p-card").forEach((el) => {
+        `;
+      }).join("");
+      list.querySelectorAll(".person-item").forEach((el) => {
         el.addEventListener("click", () => openProfile(el.dataset.role, el.dataset.uid));
       });
+      if (autoSelect && !state.selected && data.profiles.length > 0) {
+        await openProfile(data.profiles[0].role_key, data.profiles[0].user_id);
+      }
     }
 
     renderSettingsForm();
@@ -169,33 +202,47 @@
     const data = await apiGet("profile", { role_key: roleKey, user_id: userId });
     const p = data.profile;
     state.selected = p;
-    switchTab("detail");
+
+    document.querySelectorAll(".person-item").forEach((el) => {
+      el.classList.toggle("active", el.dataset.role === roleKey && el.dataset.uid === userId);
+    });
+
     $("detailEmpty").classList.add("hidden");
-    $("detailBody").classList.remove("hidden");
+    const body = $("detailBody");
+    body.classList.add("hidden");
+    void body.offsetWidth; // trigger subtle re-entry animation
+    body.classList.remove("hidden");
     $("editDrawer").classList.add("hidden");
 
+    $("dAvatarWrap").innerHTML = avatarHtml(p.user_id, p.nickname, "avatar-lg");
     $("dName").textContent = `${p.nickname || p.user_id}${p.custom_address ? ` · ${p.custom_address}` : ""}`;
     $("dMeta").textContent = `UID ${p.user_id} · 已陪伴 ${p.active_days} 天 · 连续互动 ${p.streak_days} 天`;
-    $("dStageBadge").textContent = `Lv.${data.progress.current.level} ${data.progress.current.name}`;
-    $("dStageBadge").style.background = data.progress.current.badge_color;
+    $("dStageText").textContent = `Lv.${data.progress.current.level} ${data.progress.current.name}`;
+    $("dStagePill").style.color = data.progress.current.badge_color;
     $("dExclusiveBadge").classList.toggle("hidden", !p.is_exclusive);
     $("dSulkBadge").classList.toggle("hidden", !p.sulking_active);
 
     $("dScoreVal").textContent = Number(p.affinity).toFixed(1);
-    $("dMoodVal").textContent = `${p.mood_label}（${p.effective_mood >= 0 ? "+" : ""}${Math.round(p.effective_mood)}）`;
-    $("dProgFill").style.width = `${Math.round(data.progress.progress * 100)}%`;
+    $("dMoodVal").textContent = `${p.mood_label} (${p.effective_mood >= 0 ? "+" : ""}${Math.round(p.effective_mood)})`;
+    $("dIntVal").textContent = Math.round(p.intimacy);
+    $("dTruVal").textContent = Math.round(p.trust);
+    $("dFamVal").textContent = Math.round(p.familiarity);
+    requestAnimationFrame(() => {
+      $("dProgFill").style.width = `${Math.round(data.progress.progress * 100)}%`;
+    });
     $("dProgHint").textContent = data.progress.next
       ? `距下一阶段「${data.progress.next.name}」：${data.progress.missing.join(" · ") || "即将突破"}`
       : "已达成最高羁绊阶段";
 
-    $("dImpression").textContent = p.stable_impression || p.latest_note || "尚未沉淀稳定印象";
+    $("dImpression").textContent = p.stable_impression || p.latest_note || "尚未沉淀稳定印象，多聊几轮后会自动生成。";
     $("dHint").textContent = p.interaction_hint || data.progress.current.behavior_prompt || "自然相处";
     $("dTags").innerHTML = (p.tags && p.tags.length)
-      ? p.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")
-      : `<span class="muted sm">暂无关系标签</span>`;
+      ? p.tags.map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("")
+      : `<span class="micro-hint">暂无关系标签</span>`;
 
     $("dRadar").innerHTML = renderRadarSvg(p.intimacy, p.trust, p.familiarity);
-    $("dTrend").innerHTML = renderTrendSvg(data.trend);
+    $("dTrend").innerHTML = renderSmoothTrendSvg(data.trend);
+    $("dTrendSummary").textContent = data.trend.length ? `近 ${data.trend.length} 个活跃日` : "";
 
     const form = $("editForm");
     ["nickname", "custom_address", "affinity", "intimacy", "trust", "familiarity", "mood_temp", "active_days", "stable_impression", "interaction_hint", "latest_note"].forEach((k) => {
@@ -205,15 +252,16 @@
 
     $("dMilestones").innerHTML = data.milestones.length
       ? data.milestones.map((m) => `
-          <div class="list-row">
-            <div class="list-row-head">
-              <span>✦ ${esc(m.title)}</span>
-              <button class="btn-ghost sm" data-del-ms="${m.id}">删除</button>
+          <div class="tl-item">
+            <span class="tl-node"></span>
+            <div class="tl-head">
+              <span>${esc(m.title)}</span>
+              <button class="btn-subtle sm" data-del-ms="${m.id}">删除</button>
             </div>
-            <div class="list-row-sub">${esc(m.created_at.slice(0, 10))} · ${esc(m.summary)}</div>
+            <div class="tl-desc">${esc(m.created_at.slice(0, 10))} · ${esc(m.summary)}</div>
           </div>
         `).join("")
-      : `<div class="muted sm">暂无里程碑记录</div>`;
+      : `<div class="micro-hint">还没有里程碑贴纸</div>`;
 
     $("dMilestones").querySelectorAll("[data-del-ms]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -225,15 +273,16 @@
 
     $("dEvents").innerHTML = data.events.length
       ? data.events.map((e) => `
-          <div class="list-row">
-            <div class="list-row-head">
-              <span>${e.affinity_delta >= 0 ? "+" : ""}${e.affinity_delta}（现 ${e.affinity_after}）</span>
-              <span class="muted sm">${esc(e.created_at.slice(5, 16).replace("T", " "))}</span>
+          <div class="tl-item">
+            <span class="tl-node"></span>
+            <div class="tl-head">
+              <span>${e.affinity_delta >= 0 ? "+" : ""}${e.affinity_delta} · 调整后 ${e.affinity_after}</span>
+              <span class="micro-hint">${esc(e.created_at.slice(5, 16).replace("T", " "))}</span>
             </div>
-            <div class="list-row-sub">${esc(e.reason || "日常互动")}</div>
+            <div class="tl-desc">${esc(e.reason || "日常互动")}</div>
           </div>
         `).join("")
-      : `<div class="muted sm">暂无变动记录</div>`;
+      : `<div class="micro-hint">暂无变动记录</div>`;
   }
 
   function renderStagesEditor() {
@@ -241,9 +290,9 @@
       <details class="acc-item stage-acc" data-idx="${idx}">
         <summary>
           <span>Lv.${s.level} · ${esc(s.name)}</span>
-          <span class="muted sm">好感 ≥ ${s.min_affinity}${s.min_trust ? ` · 信任 ≥ ${s.min_trust}` : ""}${s.min_active_days ? ` · ${s.min_active_days}天` : ""}</span>
+          <span class="micro-hint">好感 ≥ ${s.min_affinity}${s.min_trust ? ` · 信任 ≥ ${s.min_trust}` : ""}${s.min_active_days ? ` · ${s.min_active_days}天` : ""}</span>
         </summary>
-        <div class="acc-body form-2col">
+        <div class="acc-body form-grid">
           <label>阶段名称<input data-k="name" value="${esc(s.name)}" /></label>
           <label>主好感门槛<input data-k="min_affinity" type="number" value="${s.min_affinity}" /></label>
           <label>亲密度门槛<input data-k="min_intimacy" type="number" value="${s.min_intimacy}" /></label>
@@ -259,23 +308,23 @@
   function renderSecretsEditor() {
     const box = $("secretsEditor");
     if (!state.secrets.length) {
-      box.innerHTML = `<div class="muted sm" style="padding:10px 0;">暂无心事条目，点击右上角「＋ 新增心事」添加随关系解锁的角色秘密。</div>`;
+      box.innerHTML = `<div class="micro-hint" style="padding:8px 0;">暂无心事条目，点击右上角「＋ 新增」添加随关系解锁的角色秘密。</div>`;
       return;
     }
     box.innerHTML = state.secrets.map((s, idx) => `
       <details class="acc-item secret-acc" data-sidx="${idx}" ${!s.title ? "open" : ""}>
         <summary>
           <span>${esc(s.title || "未命名心事")}</span>
-          <span class="muted sm">Lv.${s.min_stage ?? 4}+${s.min_trust ? ` · 信任 ≥ ${s.min_trust}` : ""}</span>
+          <span class="micro-hint">Lv.${s.min_stage ?? 4}+${s.min_trust ? ` · 信任 ≥ ${s.min_trust}` : ""}</span>
         </summary>
-        <div class="acc-body form-2col">
+        <div class="acc-body form-grid">
           <label>心事标题<input data-sk="title" value="${esc(s.title)}" placeholder="如：拉海洛冰原的旧事" /></label>
           <label>触发关键词（逗号分隔）<input data-sk="triggers" value="${esc((s.triggers || []).join(","))}" placeholder="冰原,家乡" /></label>
           <label>最低阶段<input data-sk="min_stage" type="number" min="1" max="8" value="${s.min_stage ?? 4}" /></label>
           <label>最低信任度<input data-sk="min_trust" type="number" min="0" max="100" value="${s.min_trust ?? 0}" /></label>
           <label class="full">解锁后吐露的心事正文<textarea data-sk="content" rows="2">${esc(s.content)}</textarea></label>
           <label class="full">未解锁时的回避提示<input data-sk="avoid_hint" value="${esc(s.avoid_hint)}" /></label>
-          <div class="btn-row full"><button type="button" class="btn-danger sm" data-del-sec="${idx}">删除此条心事</button></div>
+          <div class="form-foot full"><button type="button" class="btn-danger-ghost sm" data-del-sec="${idx}">删除此条</button></div>
         </div>
       </details>
     `).join("");
@@ -332,16 +381,25 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".seg-item").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     $("themeToggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
-    $("searchInput").addEventListener("input", () => loadOverview());
-    $("scopeFilter").addEventListener("change", () => loadOverview());
+    $("searchInput").addEventListener("input", () => loadOverview(false));
+    $("scopeFilter").addEventListener("change", () => loadOverview(false));
+
+    $("btnFlushNow").addEventListener("click", async () => {
+      try {
+        const res = await apiPost("flush", {});
+        toast(res.flushed > 0 ? `已立即结算 ${res.flushed} 组对话` : "当前没有待结算对话");
+        await loadOverview(false);
+        if (state.selected) await openProfile(state.selected.role_key, state.selected.user_id);
+      } catch (err) { toast(err.message || "结算失败"); }
+    });
 
     $("btnNewProfile").addEventListener("click", () => $("newProfileBox").classList.toggle("hidden"));
     $("btnCancelNewProfile").addEventListener("click", () => $("newProfileBox").classList.add("hidden"));
     $("btnCreateProfileConfirm").addEventListener("click", async () => {
       const uid = $("npUserId").value.trim();
-      if (!uid) return toast("请填写用户 QQ 号");
+      if (!uid) return toast("请填写 QQ 号");
       const roleKey = (state.overview?.roles?.[0]) || "bot:default";
       await apiPost("profile/update", {
         role_key: roleKey, user_id: uid,
@@ -357,8 +415,8 @@
       $("npAffinity").value = "0";
       $("newProfileBox").classList.add("hidden");
       toast("建档成功");
-      await loadOverview();
-      openProfile(roleKey, uid);
+      await loadOverview(false);
+      await openProfile(roleKey, uid);
     });
 
     $("btnToggleEdit").addEventListener("click", () => $("editDrawer").classList.toggle("hidden"));
@@ -389,17 +447,18 @@
         },
       });
       toast("档案已保存");
-      await loadOverview();
-      openProfile(state.selected.role_key, state.selected.user_id);
+      await loadOverview(false);
+      await openProfile(state.selected.role_key, state.selected.user_id);
     });
 
     $("btnDeleteProfile").addEventListener("click", async () => {
       if (!state.selected) return;
       await apiPost("profile/delete", { role_key: state.selected.role_key, user_id: state.selected.user_id });
       state.selected = null;
+      $("detailBody").classList.add("hidden");
+      $("detailEmpty").classList.remove("hidden");
       toast("已删除档案");
-      switchTab("overview");
-      loadOverview();
+      await loadOverview(true);
     });
 
     $("btnAddMilestone").addEventListener("click", () => $("milestoneFormWrap").classList.toggle("hidden"));
@@ -412,7 +471,7 @@
       $("msTitle").value = $("msSummary").value = $("msNote").value = "";
       $("milestoneFormWrap").classList.add("hidden");
       toast("已添加里程碑");
-      openProfile(state.selected.role_key, state.selected.user_id);
+      await openProfile(state.selected.role_key, state.selected.user_id);
     });
 
     $("btnAddSecret").addEventListener("click", () => {
@@ -436,7 +495,7 @@
       }).filter((x) => x.title.trim());
       await apiPost("secrets/save", { secrets: next });
       toast("角色心事已保存");
-      loadOverview();
+      await loadOverview(false);
     });
 
     $("btnSaveStages").addEventListener("click", async () => {
@@ -449,7 +508,7 @@
       });
       await apiPost("stages/save", { stages: next });
       toast("8 级关系阶段已保存");
-      loadOverview();
+      await loadOverview(false);
     });
 
     $("configForm").addEventListener("submit", async (ev) => {
@@ -476,8 +535,8 @@
         card_theme: document.documentElement.dataset.theme || "light",
         card_accent: "sage",
       });
-      toast("引擎设置已保存");
-      loadOverview();
+      toast("设置已保存");
+      await loadOverview(false);
     });
 
     $("btnExportSeed").addEventListener("click", async () => {
@@ -497,7 +556,7 @@
         const bundle = JSON.parse(await file.text());
         const res = await apiPost("import", { bundle, replace: false });
         toast(`导入成功（${res.kind}）`);
-        loadOverview();
+        await loadOverview(true);
       } catch (err) { toast(err.message || "导入失败"); }
       finally { ev.target.value = ""; }
     });
@@ -508,7 +567,7 @@
     applyTheme(safeStorageGet("bj_theme", "light"));
     bindEvents();
     await loadProviders();
-    await loadOverview();
+    await loadOverview(true);
   }
 
   init().catch((err) => toast(err.message || "初始化失败"));
