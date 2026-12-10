@@ -3,358 +3,338 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bond Journal · 羁绊手账</title>
+  <title>羁绊手账 · 梦核云端</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Warm Porcelain Ambient Mist -->
-  <div class="mist-canvas" aria-hidden="true">
-    <div class="mist-orb m1"></div>
-    <div class="mist-orb m2"></div>
-    <div class="mist-orb m3"></div>
+  <!-- Soft Dreamcore Ambient Clouds -->
+  <div class="dream-bg" aria-hidden="true">
+    <div class="dream-cloud c1"></div>
+    <div class="dream-cloud c2"></div>
+    <div class="dream-cloud c3"></div>
   </div>
 
-  <div class="spatial-shell">
-    <!-- Left Floating Frosted-Glass Navigation Island -->
-    <aside class="nav-island">
-      <div class="island-brand">
-        <div class="serif-brand">Bond Journal</div>
-        <div class="cn-brand">羁绊手账</div>
+  <div class="app-shell">
+    <!-- Top Floating Cloud Capsule Nav -->
+    <header class="cloud-nav">
+      <div class="brand">
+        <div class="cloud-icon" aria-hidden="true">☁</div>
+        <div class="brand-text">
+          <div class="brand-title">羁绊手账</div>
+          <div class="brand-sub">Bond Journal · Dreamcore</div>
+        </div>
       </div>
 
-      <nav class="island-nav" role="tablist">
-        <button class="nav-pill active" data-tab="gallery">
-          <span class="nav-mark">✦</span>
-          <span>关系画廊</span>
-        </button>
-        <button class="nav-pill" data-tab="rules">
-          <span class="nav-mark">◈</span>
-          <span>心事与阶段</span>
-        </button>
-        <button class="nav-pill" data-tab="settings">
-          <span class="nav-mark">◎</span>
-          <span>引擎设置</span>
-        </button>
-        <button class="nav-pill" data-tab="backup">
-          <span class="nav-mark">↓</span>
-          <span>迁移备份</span>
-        </button>
+      <nav class="nav-pills" role="tablist">
+        <button class="nav-pill active" data-tab="friends">小伙伴</button>
+        <button class="nav-pill" data-tab="secrets">小秘密</button>
+        <button class="nav-pill" data-tab="stages">成长阶段</button>
+        <button class="nav-pill" data-tab="settings">设置与备份</button>
       </nav>
 
-      <div class="island-foot">
-        <button id="btnFlushNow" class="foot-pill" type="button" title="点击立即结算待评估对话">
-          <span class="breath-dot" id="pendingDot"></span>
-          <span>待结算 <b id="statPending">0</b></span>
+      <div class="nav-actions">
+        <button id="flushBtn" class="weather-pill" title="点击立即结算缓冲区对话">
+          <span class="weather-dot">☀</span>
+          <span>待结算 <strong id="pendingNum">0</strong></span>
         </button>
-        <button id="themeToggle" class="foot-icon" type="button" title="切换日/夜间模式">☾</button>
+        <button id="themeToggle" class="icon-candy" title="切换昼夜云端模式">☾</button>
       </div>
-    </aside>
+    </header>
 
-    <!-- Right Independent Scrollable Stage -->
-    <main class="stage-scroll">
-      <!-- VIEW 1: GALLERY + PORTRAIT DETAIL -->
-      <section id="view-gallery" class="view active">
-        <!-- Mode A: Porcelain Gallery -->
-        <div id="galleryMode">
-          <header class="editorial-head">
-            <div>
-              <h1 class="serif-title">关系画廊</h1>
-              <p class="head-meta">
-                共 <b id="statTotal">0</b> 位羁绊对象 · 私聊 <b id="statPrivate">0</b> · 群聊 <b id="statGroup">0</b> · 心事 <b id="statSecrets">0</b> 条
-              </p>
+    <!-- VIEW 1: 小伙伴 (主视图) -->
+    <section id="view-friends" class="view active">
+      <div class="friends-grid">
+        <!-- Left Roster Column -->
+        <aside class="roster-col">
+          <div class="candy-box roster-toolbar">
+            <div class="search-row">
+              <input id="searchInput" class="candy-input" placeholder="搜索昵称 / 称呼 / QQ号..." />
+              <button id="toggleCreateBtn" class="btn-pink btn-sm" title="手动新建人物档案">＋ 建档</button>
             </div>
-            <div class="head-controls">
-              <div class="glass-search">
-                <input id="searchInput" type="search" placeholder="搜索昵称、称呼或 QQ…" />
-              </div>
-              <select id="scopeFilter" class="glass-select" aria-label="场景筛选">
-                <option value="">全部场景</option>
-                <option value="private">私聊</option>
-                <option value="group">群聊</option>
-              </select>
-              <button id="btnNewProfile" class="btn-graphite" type="button">＋ 手动建档</button>
+            <div class="filter-row">
+              <button class="filter-chip active" data-scope="">全部 <span id="statTotal">0</span></button>
+              <button class="filter-chip" data-scope="private">私聊 <span id="statPrivate">0</span></button>
+              <button class="filter-chip" data-scope="group">群聊 <span id="statGroup">0</span></button>
             </div>
-          </header>
-
-          <!-- Inline Quick Create Glass Panel -->
-          <div id="newProfileBox" class="glass-sheet hidden" style="margin-bottom:18px;">
-            <div class="sheet-head">
-              <h3 class="serif-sub">新建人物档案</h3>
-              <button type="button" id="btnCancelNewProfile" class="btn-glass sm">收起</button>
-            </div>
-            <div class="form-2col">
-              <label>用户 QQ 号（必填）<input id="npUserId" type="text" placeholder="如：839423784" /></label>
-              <label>昵称<input id="npNickname" type="text" placeholder="如：星落汐" /></label>
-              <label>专属称呼<input id="npAddress" type="text" placeholder="如：前辈" /></label>
-              <label>初始好感度<input id="npAffinity" type="number" step="1" min="0" value="0" /></label>
-            </div>
-            <div class="action-row" style="margin-top:14px;">
-              <button type="button" id="btnCreateProfileConfirm" class="btn-graphite">确认建档</button>
-            </div>
-          </div>
-
-          <div id="galleryGrid" class="gallery-grid"></div>
-        </div>
-
-        <!-- Mode B: Immersive Portrait Detail -->
-        <div id="detailMode" class="hidden">
-          <div class="detail-topbar">
-            <button id="btnBackGallery" class="btn-glass" type="button">← 返回画廊</button>
-            <div class="action-row">
-              <button id="btnToggleEdit" class="btn-glass" type="button">编辑档案</button>
-              <button id="btnPreviewUserCard" class="btn-graphite" type="button">预览 QQ 卡片</button>
-            </div>
-          </div>
-
-          <!-- Portrait Hero Glass Sheet -->
-          <div class="glass-sheet portrait-hero anim-rise" style="--d:0ms">
-            <div class="hero-identity">
-              <div id="dAvatarWrap" class="avatar-halo"></div>
-              <div>
-                <div class="hero-name-row">
-                  <h2 id="dName" class="serif-title sm">—</h2>
-                  <span id="dStagePill" class="rose-pill"><i class="dot"></i><em id="dStageText">—</em></span>
-                  <span id="dExclusiveBadge" class="amber-pill hidden">✦ 专属羁绊</span>
-                  <span id="dSulkBadge" class="sulk-pill hidden">☁ 委屈中</span>
+            <!-- Inline Create Drawer (No prompt()) -->
+            <div id="createDrawer" class="inline-drawer hidden">
+              <div class="drawer-title">新建羁绊档案</div>
+              <div class="form-stack">
+                <input id="newUserId" class="candy-input" placeholder="用户 ID（如 QQ 号）*" />
+                <input id="newNickname" class="candy-input" placeholder="昵称 / 称呼（选填）" />
+                <div class="grid-2">
+                  <input id="newRoleKey" class="candy-input" placeholder="角色名（默认 default）" />
+                  <input id="newAffinity" type="number" class="candy-input" placeholder="初始好感（如 50）" value="50" />
                 </div>
-                <p id="dMeta" class="head-meta">—</p>
-              </div>
-            </div>
-            <div class="hero-mood-orb">
-              <span class="orb-glow" id="dMoodOrb"></span>
-              <div>
-                <div class="micro-label">此刻情绪</div>
-                <div id="dMoodVal" class="mood-reading">平静自然</div>
+                <div class="drawer-actions">
+                  <button id="cancelCreateBtn" class="btn-soft btn-sm">取消</button>
+                  <button id="confirmCreateBtn" class="btn-blue btn-sm">创建档案</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Collapsible Edit Sheet -->
-          <div id="editDrawer" class="glass-sheet hidden" style="margin-top:16px;">
-            <div class="sheet-head">
-              <h3 class="serif-sub">编辑人物档案</h3>
-              <button type="button" id="btnCloseEdit" class="btn-glass sm">收起</button>
-            </div>
-            <form id="editForm" class="form-2col">
-              <label>昵称<input name="nickname" type="text" /></label>
-              <label>专属称呼<input name="custom_address" type="text" placeholder="如：前辈" /></label>
-              <label>主好感度<input name="affinity" type="number" step="0.5" min="0" /></label>
-              <label>已陪伴天数<input name="active_days" type="number" step="1" min="0" /></label>
-              <label>亲密度 (0-100)<input name="intimacy" type="number" step="1" min="0" max="100" /></label>
-              <label>信任度 (0-100)<input name="trust" type="number" step="1" min="0" max="100" /></label>
-              <label>熟悉度 (0-100)<input name="familiarity" type="number" step="1" min="0" max="100" /></label>
-              <label>情绪温度 (-100~100)<input name="mood_temp" type="number" step="1" min="-100" max="100" /></label>
-              <label class="full">稳定印象<textarea name="stable_impression" rows="2" maxlength="240"></textarea></label>
-              <label class="full">互动提示<input name="interaction_hint" type="text" maxlength="200" /></label>
-              <label class="full">关系标签（顿号或逗号分隔，最多 6 个）<input name="tags" type="text" /></label>
-              <label class="full">手账寄语<input name="latest_note" type="text" maxlength="160" /></label>
-              <div class="action-row spread full" style="margin-top:6px;">
-                <button type="submit" class="btn-graphite">保存更改</button>
-                <button type="button" id="btnDeleteProfile" class="btn-danger-soft">删除档案</button>
-              </div>
-            </form>
+          <div id="friendsList" class="friends-list"></div>
+        </aside>
+
+        <!-- Right Main Stage Card -->
+        <main class="stage-col">
+          <div id="emptyDetail" class="candy-stage empty-stage">
+            <div class="empty-cloud">☁</div>
+            <h3>还没有选中的小伙伴</h3>
+            <p>和角色聊几句后会自动生成羁绊档案，或者点击左侧「＋ 建档」手动添加一位小伙伴。</p>
           </div>
 
-          <!-- Spatial Bento Row 1: Score Ring + Editorial Impression -->
-          <div class="bento-row" style="margin-top:16px;">
-            <div class="glass-sheet score-sheet anim-rise" style="--d:50ms">
-              <div class="micro-label">主好感进度</div>
-              <div class="ring-layout">
-                <div id="dProgressRing" class="ring-wrap"></div>
-                <div class="ring-stats">
-                  <div id="dScoreVal" class="editorial-num">0.0</div>
-                  <div id="dProgHint" class="head-meta">—</div>
-                  <div class="mini-dims">
-                    <div><span>亲密</span><b id="dIntVal">0</b></div>
-                    <div><span>信任</span><b id="dTruVal">0</b></div>
-                    <div><span>熟悉</span><b id="dFamVal">0</b></div>
+          <div id="detailStage" class="candy-stage hidden">
+            <!-- Hero Row -->
+            <div class="stage-hero">
+              <div class="hero-left">
+                <div id="detailAvatarWrap" class="hero-avatar-wrap"></div>
+                <div class="hero-info">
+                  <div class="hero-badges">
+                    <span id="detailScopeBadge" class="soft-badge badge-pink">私聊</span>
+                    <span id="detailMoodBadge" class="soft-badge badge-amber">☀ 平静</span>
+                    <span id="detailSpecialBadge" class="soft-badge badge-violet hidden"></span>
+                  </div>
+                  <h2 id="detailName" class="hero-name"></h2>
+                  <div id="detailSub" class="hero-sub"></div>
+                  <div class="progress-wrap">
+                    <div class="progress-track">
+                      <div id="detailProgressFill" class="progress-fill" style="width:0%"></div>
+                    </div>
+                    <span id="detailProgressText" class="progress-text"></span>
                   </div>
                 </div>
               </div>
+
+              <div class="hero-right">
+                <div class="heart-orb" id="heartOrb">
+                  <div class="heart-orb-wave" id="heartOrbWave"></div>
+                  <div class="heart-orb-inner">
+                    <strong id="detailAffinity">0</strong>
+                    <small id="detailStageName">羁绊能量</small>
+                  </div>
+                </div>
+                <div class="hero-btns">
+                  <button id="previewCardBtn" class="btn-soft btn-sm">预览卡片</button>
+                  <button id="toggleEditBtn" class="btn-blue btn-sm">微调档案</button>
+                </div>
+              </div>
             </div>
 
-            <div class="glass-sheet anim-rise" style="--d:95ms">
-              <div class="micro-label">稳定印象与互动指引</div>
-              <blockquote id="dImpression" class="serif-quote">—</blockquote>
-              <div class="hint-strip">
-                <span class="hint-tag">互动提示</span>
-                <span id="dHint">—</span>
+            <!-- Stable Impression & Hint Soft Pad -->
+            <div class="soft-quote-pad">
+              <div class="quote-label">✦ 角色眼中的 TA（稳定印象）</div>
+              <p id="detailImpression" class="quote-text"></p>
+              <div class="quote-meta">
+                <div id="detailHint" class="quote-hint"></div>
+                <div id="detailLastReason" class="quote-reason"></div>
               </div>
-              <div id="dTags" class="tag-cloud"></div>
+            </div>
+
+            <!-- 3 Dimensions Candy Chips -->
+            <div class="dim-grid">
+              <div class="dim-chip dim-intimacy">
+                <small>亲密度 · Intimacy</small>
+                <strong id="dimIntimacy">0</strong>
+                <div class="mini-bar"><span id="barIntimacy"></span></div>
+              </div>
+              <div class="dim-chip dim-trust">
+                <small>信任度 · Trust</small>
+                <strong id="dimTrust">0</strong>
+                <div class="mini-bar"><span id="barTrust"></span></div>
+              </div>
+              <div class="dim-chip dim-familiarity">
+                <small>熟悉度 · Familiarity</small>
+                <strong id="dimFamiliarity">0</strong>
+                <div class="mini-bar"><span id="barFamiliarity"></span></div>
+              </div>
+            </div>
+
+            <!-- Tags Cloud -->
+            <div class="section-block">
+              <div class="block-head">
+                <span class="block-title">关系标签</span>
+              </div>
+              <div id="detailTags" class="tags-cloud"></div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+              <div class="sub-candy">
+                <div class="sub-title">三维情感光谱</div>
+                <div id="radarChart" class="chart-center"></div>
+              </div>
+              <div class="sub-candy">
+                <div class="sub-title">30 日羁绊轨迹</div>
+                <div id="trendChart" class="chart-center"></div>
+              </div>
+            </div>
+
+            <!-- Collapsible Manual Edit Drawer -->
+            <div id="editDrawer" class="sub-candy edit-drawer hidden">
+              <div class="block-head">
+                <span class="block-title">手动微调档案</span>
+                <button id="closeEditBtn" class="btn-soft btn-sm">收起</button>
+              </div>
+              <div class="edit-grid">
+                <label><span>称呼 / 昵称</span><input id="editAlias" class="candy-input" placeholder="如：前辈 / 娅娅" /></label>
+                <label><span>好感度</span><input id="editAffinity" type="number" step="1" class="candy-input" /></label>
+                <label><span>亲密度 (0-100)</span><input id="editIntimacy" type="number" step="1" class="candy-input" /></label>
+                <label><span>信任度 (0-100)</span><input id="editTrust" type="number" step="1" class="candy-input" /></label>
+                <label><span>熟悉度 (0-100)</span><input id="editFamiliarity" type="number" step="1" class="candy-input" /></label>
+                <label><span>心情温度 (-100~100)</span><input id="editMood" type="number" step="1" class="candy-input" /></label>
+              </div>
+              <div class="form-stack" style="margin-top:12px">
+                <label><span>稳定印象</span><textarea id="editImpression" rows="2" class="candy-input"></textarea></label>
+                <label><span>互动提示</span><input id="editHint" class="candy-input" /></label>
+                <label><span>关系标签（逗号分隔）</span><input id="editTags" class="candy-input" placeholder="专属前辈, 晚饭约定" /></label>
+              </div>
+              <div class="edit-footer">
+                <div id="deleteConfirmBox" class="delete-box">
+                  <button id="deleteProfileBtn" class="btn-danger btn-sm">删除档案</button>
+                </div>
+                <button id="saveProfileBtn" class="btn-pink">保存修改</button>
+              </div>
+            </div>
+
+            <!-- Milestones & Recent Events -->
+            <div class="bottom-grid">
+              <div class="sub-candy">
+                <div class="block-head">
+                  <span class="block-title">纪念里程碑</span>
+                  <button id="toggleMsBtn" class="btn-soft btn-sm">＋ 记一笔</button>
+                </div>
+                <div id="msDrawer" class="inline-drawer hidden" style="margin-bottom:12px">
+                  <div class="form-stack">
+                    <input id="msTitle" class="candy-input" placeholder="里程碑标题（如：一起看晚霞）*" />
+                    <input id="msSummary" class="candy-input" placeholder="简短经过（选填）" />
+                    <input id="msNote" class="candy-input" placeholder="角色手账感言（选填）" />
+                    <div class="drawer-actions">
+                      <button id="cancelMsBtn" class="btn-soft btn-sm">取消</button>
+                      <button id="saveMsBtn" class="btn-blue btn-sm">保存里程碑</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="milestonesList" class="timeline-list"></div>
+              </div>
+
+              <div class="sub-candy">
+                <div class="block-head">
+                  <span class="block-title">近期心动流水</span>
+                </div>
+                <div id="eventsList" class="timeline-list"></div>
+              </div>
             </div>
           </div>
+        </main>
+      </div>
+    </section>
 
-          <!-- Spatial Bento Row 2: Radar + Smooth Bezier Curve -->
-          <div class="bento-charts" style="margin-top:16px;">
-            <div class="glass-sheet anim-rise" style="--d:135ms">
-              <div class="micro-label">三维关系分布</div>
-              <div id="dRadar" class="svg-stage"></div>
+    <!-- VIEW 2: 小秘密 (角色心事门控) -->
+    <section id="view-secrets" class="view">
+      <div class="candy-stage single-stage">
+        <div class="stage-header">
+          <div>
+            <h2>角色小秘密 · 披露门控</h2>
+            <p class="stage-desc">达到指定羁绊等级且聊到触发主题时，角色才会自然敞开心扉；未达标时自动按回避指引婉转带过。</p>
+          </div>
+          <div class="header-actions">
+            <button id="addSecretBtn" class="btn-soft">＋ 新增心事</button>
+            <button id="saveSecretsBtn" class="btn-pink">保存全部心事</button>
+          </div>
+        </div>
+        <div id="secretsList" class="cards-stack"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 成长阶段 (8 级关系阶梯) -->
+    <section id="view-stages" class="view">
+      <div class="candy-stage single-stage">
+        <div class="stage-header">
+          <div>
+            <h2>8 级成长阶段配置</h2>
+            <p class="stage-desc">自定义每个羁绊阶段的名称、好感/信任/相识天数门槛，以及注入给主对话模型的相处氛围指引。</p>
+          </div>
+          <button id="saveStagesBtn" class="btn-pink">保存阶段配置</button>
+        </div>
+        <div id="stagesList" class="stages-stack"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: 设置与备份 -->
+    <section id="view-settings" class="view">
+      <div class="settings-grid">
+        <div class="candy-stage">
+          <div class="stage-header">
+            <div>
+              <h2>引擎与评估设置</h2>
+              <p class="stage-desc">配置后台异步评估模型、评分权重、专属锁与闹别扭机制。</p>
             </div>
-            <div class="glass-sheet anim-rise" style="--d:170ms">
-              <div class="sheet-head tight">
-                <div class="micro-label" style="margin:0">近 30 天好感趋势</div>
-                <span id="dTrendSummary" class="head-meta">—</span>
-              </div>
-              <div id="dTrend" class="svg-stage"></div>
-            </div>
+            <button id="saveConfigBtn" class="btn-pink">保存设置</button>
           </div>
 
-          <!-- Spatial Bento Row 3: Vertical Timelines -->
-          <div class="bento-row" style="margin-top:16px;">
-            <div class="glass-sheet anim-rise" style="--d:205ms">
-              <div class="sheet-head">
-                <div class="micro-label" style="margin:0">羁绊里程碑</div>
-                <button id="btnAddMilestone" class="btn-glass sm" type="button">＋ 新增贴纸</button>
-              </div>
-              <div id="milestoneFormWrap" class="sub-drawer hidden">
-                <input id="msTitle" placeholder="标题（如：一起看初雪）" maxlength="60" />
-                <input id="msSummary" placeholder="简短记录" maxlength="200" />
-                <input id="msNote" placeholder="角色批注（可选）" maxlength="160" />
-                <button id="btnSaveMilestone" class="btn-graphite sm" type="button">保存贴纸</button>
-              </div>
-              <div id="dMilestones" class="v-timeline"></div>
-            </div>
-
-            <div class="glass-sheet anim-rise" style="--d:240ms">
-              <div class="sheet-head">
-                <div class="micro-label" style="margin:0">近期关系变动</div>
-              </div>
-              <div id="dEvents" class="v-timeline"></div>
+          <div class="settings-form">
+            <label class="full">
+              <span>后台评估专用模型（推荐使用轻量快模型，不阻塞主对话）</span>
+              <select id="cfgProvider" class="candy-input"></select>
+            </label>
+            <label><span>批量评估轮数</span><input id="cfgBatchTurns" type="number" class="candy-input" /></label>
+            <label><span>静默结算秒数</span><input id="cfgIdleSeconds" type="number" class="candy-input" /></label>
+            <label><span>私聊权重倍率</span><input id="cfgPrivateWeight" type="number" step="0.1" class="candy-input" /></label>
+            <label><span>群聊权重倍率</span><input id="cfgGroupWeight" type="number" step="0.1" class="candy-input" /></label>
+            <label><span>单日增长上限</span><input id="cfgDailyCap" type="number" step="1" class="candy-input" /></label>
+            <label><span>心情半衰期（小时）</span><input id="cfgMoodHalfLife" type="number" step="1" class="candy-input" /></label>
+            <label><span>私聊门槛最低等级</span><input id="cfgPrivateMinLv" type="number" class="candy-input" /></label>
+            <label><span>专属锁最低等级</span><input id="cfgExclusiveMinLv" type="number" class="candy-input" /></label>
+            <label><span>闹别扭触发阈值</span><input id="cfgSulkThreshold" type="number" class="candy-input" /></label>
+            <label><span>和好信任奖励</span><input id="cfgReconcileBonus" type="number" step="0.5" class="candy-input" /></label>
+            <label class="full">
+              <span>指定专属对象 ID（留空则自动锁定首位达标者）</span>
+              <input id="cfgExclusiveUid" class="candy-input" placeholder="如：839423784" />
+            </label>
+            <div class="toggle-row full">
+              <label class="candy-check"><input id="cfgEnabled" type="checkbox" /> <span>启用羁绊手账系统</span></label>
+              <label class="candy-check"><input id="cfgInjectPrompt" type="checkbox" /> <span>自动注入关系上下文到主对话</span></label>
+              <label class="candy-check"><input id="cfgExclusiveMode" type="checkbox" /> <span>开启唯一专属关系锁</span></label>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- VIEW 2: SECRETS & STAGES -->
-      <section id="view-rules" class="view">
-        <header class="editorial-head">
-          <div>
-            <h1 class="serif-title">心事与阶段</h1>
-            <p class="head-meta">按关系阶段与信任度逐步解锁角色心事，自由定制 8 级进阶规则</p>
-          </div>
-        </header>
-
-        <div class="narrow-stack">
-          <div class="glass-sheet">
-            <div class="sheet-head">
-              <div>
-                <h3 class="serif-sub">角色心事 · 披露门控</h3>
-                <p class="head-meta">命中触发词时，达标解锁正文，未达标自动进入回避块</p>
-              </div>
-              <div class="action-row">
-                <button id="btnAddSecret" class="btn-glass sm" type="button">＋ 新增心事</button>
-                <button id="btnSaveSecrets" class="btn-graphite sm" type="button">保存心事</button>
-              </div>
+        <div class="candy-stage">
+          <div class="stage-header">
+            <div>
+              <h2>种子包 &amp; 生长包迁移</h2>
+              <p class="stage-desc">种子包只含阶段/心事/规则模板（方便分享）；生长包包含全部人物羁绊与流水（用于备份迁移）。</p>
             </div>
-            <div id="secretsEditor" class="acc-stack"></div>
           </div>
 
-          <div class="glass-sheet">
-            <div class="sheet-head">
-              <div>
-                <h3 class="serif-sub">8 级关系阶段</h3>
-                <p class="head-meta">点击任意阶段展开调整门槛与主对话相处指引</p>
-              </div>
-              <button id="btnSaveStages" class="btn-graphite sm" type="button">保存阶段</button>
+          <div class="export-btns">
+            <button id="exportSeedBtn" class="btn-soft">导出种子包 (.json)</button>
+            <button id="exportGrowthBtn" class="btn-blue">导出完整生长包 (.json)</button>
+          </div>
+
+          <div class="import-box">
+            <div class="sub-title">导入 JSON 数据包</div>
+            <textarea id="importJson" rows="7" class="candy-input" placeholder="在此粘贴种子包或生长包 JSON 内容..."></textarea>
+            <div class="import-footer">
+              <label class="candy-check"><input id="importReplace" type="checkbox" /> <span>导入生长包时覆盖现有档案</span></label>
+              <button id="importBtn" class="btn-pink btn-sm">执行导入</button>
             </div>
-            <div id="stagesEditor" class="acc-stack"></div>
           </div>
         </div>
-      </section>
-
-      <!-- VIEW 3: SETTINGS -->
-      <section id="view-settings" class="view">
-        <header class="editorial-head">
-          <div>
-            <h1 class="serif-title">引擎设置</h1>
-            <p class="head-meta">独立评审模型、防刷分护栏、专属关系锁与情绪闭环</p>
-          </div>
-        </header>
-
-        <form id="configForm" class="narrow-stack">
-          <div class="glass-sheet">
-            <div class="sheet-head"><h3 class="serif-sub">后台评审与结算节奏</h3></div>
-            <div class="form-2col">
-              <label class="full">后台独立评审模型（推荐便宜快模型）
-                <select name="evaluator_provider_id" id="providerSelect">
-                  <option value="">跟随 AstrBot 默认模型</option>
-                </select>
-              </label>
-              <label>聚合轮数 (batch_turns)<input name="batch_turns" type="number" min="1" max="20" /></label>
-              <label>静默结算秒数 (idle_seconds)<input name="idle_seconds" type="number" min="15" max="3600" /></label>
-              <label>私聊权重<input name="private_weight" type="number" step="0.05" min="0.1" max="3" /></label>
-              <label>群聊权重<input name="group_weight" type="number" step="0.05" min="0" max="2" /></label>
-              <label>每日净增长上限<input name="daily_affinity_cap" type="number" step="1" min="5" max="200" /></label>
-              <label>情绪半衰期（小时）<input name="mood_half_life_hours" type="number" step="1" min="1" max="72" /></label>
-            </div>
-          </div>
-
-          <div class="glass-sheet">
-            <div class="sheet-head"><h3 class="serif-sub">专属关系锁、委屈闭环与防刷分</h3></div>
-            <div class="form-2col">
-              <label>仅私聊解锁最低阶段 (0=关闭)<input name="private_only_min_level" type="number" min="0" max="8" /></label>
-              <label>单人专属锁最低阶段<input name="exclusive_min_level" type="number" min="1" max="8" /></label>
-              <label class="full">指定专属对象 QQ（留空则先到先得）<input name="exclusive_user_id" type="text" placeholder="如：839423784" /></label>
-              <label>委屈触发情绪阈值<input name="sulking_threshold" type="number" step="5" min="-100" max="-10" /></label>
-              <label>和好如初信任加成<input name="reconcile_trust_bonus" type="number" step="0.5" min="0" max="15" /></label>
-              <label class="check-row full"><input name="exclusive_mode" type="checkbox" /> 开启高阶单人专属关系排他锁</label>
-              <label class="check-row full"><input name="block_vague_reason" type="checkbox" /> 拦截空泛理由加分</label>
-              <label class="check-row full"><input name="block_begging_affinity" type="checkbox" /> 拦截索要式加分</label>
-              <label class="check-row full"><input name="notify_on_breakthrough" type="checkbox" /> 仅在晋级或里程碑时发送提示卡</label>
-              <label class="check-row full"><input name="inject_prompt_context" type="checkbox" /> 向主对话注入精简关系摘要</label>
-            </div>
-            <div class="action-row" style="margin-top:16px;">
-              <button type="submit" class="btn-graphite">保存全部设置</button>
-            </div>
-          </div>
-        </form>
-      </section>
-
-      <!-- VIEW 4: BACKUP -->
-      <section id="view-backup" class="view">
-        <header class="editorial-head">
-          <div>
-            <h1 class="serif-title">迁移备份</h1>
-            <p class="head-meta">公开「种子包」与私密「生长包」分离管理，分享模板不泄隐私</p>
-          </div>
-        </header>
-
-        <div class="narrow-stack">
-          <div class="glass-sheet backup-row">
-            <div>
-              <h3 class="serif-sub">导出种子包（公开模板）</h3>
-              <p class="head-meta">仅导出规则、8 级阶段与角色心事，自动剥离私人 QQ 号与用户档案。</p>
-            </div>
-            <button id="btnExportSeed" class="btn-glass" type="button">导出种子包</button>
-          </div>
-          <div class="glass-sheet backup-row">
-            <div>
-              <h3 class="serif-sub">导出生长备份包（完整迁移）</h3>
-              <p class="head-meta">完整打包所有人物的三维数值、稳定印象、标签、里程碑与趋势记录。</p>
-            </div>
-            <button id="btnExportGrowth" class="btn-glass" type="button">导出生长包</button>
-          </div>
-          <div class="glass-sheet backup-row">
-            <div>
-              <h3 class="serif-sub">导入 JSON 包</h3>
-              <p class="head-meta">自动识别种子包或生长包并合并还原，不影响本地模型配置。</p>
-            </div>
-            <label class="btn-graphite" style="cursor:pointer;">选择文件导入<input id="importBundleFile" type="file" accept=".json" style="display:none;" /></label>
-          </div>
-        </div>
-      </section>
-    </main>
+      </div>
+    </section>
   </div>
 
-  <!-- Frosted Glass Preview Modal -->
-  <div id="previewModal" class="modal hidden">
-    <div class="modal-backdrop" id="previewBackdrop"></div>
-    <div class="modal-dialog glass-sheet">
-      <div class="sheet-head" style="margin-bottom:12px;">
-        <h3 class="serif-sub">QQ 羁绊卡片预览</h3>
-        <button type="button" id="btnClosePreview" class="btn-glass sm">关闭</button>
+  <!-- Card Preview Modal -->
+  <div id="previewModal" class="modal-backdrop hidden">
+    <div class="modal-candy">
+      <div class="modal-head">
+        <span>QQ 羁绊卡片实时预览</span>
+        <button id="closePreviewBtn" class="btn-soft btn-sm">关闭</button>
       </div>
-      <iframe id="cardPreviewFrame" class="preview-frame" title="羁绊卡片预览"></iframe>
+      <iframe id="previewFrame" class="preview-frame" title="羁绊卡片预览"></iframe>
     </div>
   </div>
 
