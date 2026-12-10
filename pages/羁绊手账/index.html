@@ -171,33 +171,6 @@
               </div>
             </div>
 
-            <!-- Collapsible Manual Edit Drawer -->
-            <div id="editDrawer" class="sub-candy edit-drawer hidden">
-              <div class="block-head">
-                <span class="block-title">手动微调档案</span>
-                <button id="closeEditBtn" class="btn-soft btn-sm">收起</button>
-              </div>
-              <div class="edit-grid">
-                <label><span>称呼 / 昵称</span><input id="editAlias" class="candy-input" placeholder="如：前辈 / 娅娅" /></label>
-                <label><span>好感度</span><input id="editAffinity" type="number" step="1" class="candy-input" /></label>
-                <label><span>亲密度 (0-100)</span><input id="editIntimacy" type="number" step="1" class="candy-input" /></label>
-                <label><span>信任度 (0-100)</span><input id="editTrust" type="number" step="1" class="candy-input" /></label>
-                <label><span>熟悉度 (0-100)</span><input id="editFamiliarity" type="number" step="1" class="candy-input" /></label>
-                <label><span>心情温度 (-100~100)</span><input id="editMood" type="number" step="1" class="candy-input" /></label>
-              </div>
-              <div class="form-stack" style="margin-top:12px">
-                <label><span>稳定印象</span><textarea id="editImpression" rows="2" class="candy-input"></textarea></label>
-                <label><span>互动提示</span><input id="editHint" class="candy-input" /></label>
-                <label><span>关系标签（逗号分隔）</span><input id="editTags" class="candy-input" placeholder="专属前辈, 晚饭约定" /></label>
-              </div>
-              <div class="edit-footer">
-                <div id="deleteConfirmBox" class="delete-box">
-                  <button id="deleteProfileBtn" class="btn-danger btn-sm">删除档案</button>
-                </div>
-                <button id="saveProfileBtn" class="btn-pink">保存修改</button>
-              </div>
-            </div>
-
             <!-- Milestones & Recent Events -->
             <div class="bottom-grid">
               <div class="sub-candy">
@@ -325,6 +298,35 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-candy edit-modal edit-drawer">
+      <div class="modal-head">
+        <span>手动微调档案</span>
+        <button id="closeEditBtn" class="btn-soft btn-sm">关闭</button>
+      </div>
+      <div class="edit-grid">
+        <label><span>称呼 / 昵称</span><input id="editAlias" class="candy-input" placeholder="如：前辈 / 娅娅" /></label>
+        <label><span>好感度</span><input id="editAffinity" type="number" step="1" class="candy-input" /></label>
+        <label><span>亲密度 (0-100)</span><input id="editIntimacy" type="number" step="1" class="candy-input" /></label>
+        <label><span>信任度 (0-100)</span><input id="editTrust" type="number" step="1" class="candy-input" /></label>
+        <label><span>熟悉度 (0-100)</span><input id="editFamiliarity" type="number" step="1" class="candy-input" /></label>
+        <label><span>心情温度 (-100~100)</span><input id="editMood" type="number" step="1" class="candy-input" /></label>
+      </div>
+      <div class="form-stack">
+        <label><span>稳定印象</span><textarea id="editImpression" rows="3" class="candy-input" placeholder="角色对 Ta 的稳定印象..."></textarea></label>
+        <label><span>互动提示</span><input id="editHint" class="candy-input" placeholder="如：自然撒娇、分享日常课表..." /></label>
+        <label><span>关系标签（逗号分隔）</span><input id="editTags" class="candy-input" placeholder="专属前辈, 晚饭约定" /></label>
+      </div>
+      <div class="edit-footer">
+        <div id="deleteConfirmBox" class="delete-box">
+          <button id="deleteProfileBtn" class="btn-danger btn-sm">删除档案</button>
+        </div>
+        <button id="saveProfileBtn" class="btn-pink">保存修改</button>
+      </div>
+    </div>
   </div>
 
   <!-- Card Preview Modal -->

@@ -471,7 +471,7 @@
         await apiPost("profile/delete", state.selected);
         toast("已删除该档案");
         state.selected = null;
-        $("editDrawer").classList.add("hidden");
+        $("editModal").classList.add("hidden");
         await loadOverview();
       } catch (e) { toast(e.message); }
     });
@@ -534,9 +534,12 @@
       } catch (e) { toast(e.message); }
     });
 
-    // Edit Drawer
-    $("toggleEditBtn").addEventListener("click", () => $("editDrawer").classList.toggle("hidden"));
-    $("closeEditBtn").addEventListener("click", () => $("editDrawer").classList.add("hidden"));
+    // Edit Modal
+    $("toggleEditBtn").addEventListener("click", () => $("editModal").classList.remove("hidden"));
+    $("closeEditBtn").addEventListener("click", () => $("editModal").classList.add("hidden"));
+    $("editModal").addEventListener("click", (e) => {
+      if (e.target === $("editModal")) $("editModal").classList.add("hidden");
+    });
     $("saveProfileBtn").addEventListener("click", async () => {
       if (!state.selected) return;
       const patch = {
@@ -553,7 +556,7 @@
       try {
         await apiPost("profile/update", { ...state.selected, patch, reason: "WebUI 手动微调" });
         toast("已保存档案修改");
-        $("editDrawer").classList.add("hidden");
+        $("editModal").classList.add("hidden");
         await loadOverview();
       } catch (e) { toast(e.message); }
     });

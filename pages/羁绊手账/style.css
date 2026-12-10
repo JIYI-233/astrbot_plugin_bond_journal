@@ -389,6 +389,10 @@ textarea.candy-input { resize: vertical; line-height: 1.6; }
   border-radius: 30px; padding: 18px; background: var(--surface-strong);
   box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 12px;
 }
+.edit-modal {
+  width: min(680px, 94vw); height: auto; max-height: 90vh; overflow-y: auto;
+  padding: 24px 26px; gap: 16px;
+}
 .modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; padding: 0 4px; }
 .preview-frame { flex: 1; width: 100%; border: none; border-radius: 22px; background: transparent; }
 
