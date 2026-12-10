@@ -163,6 +163,7 @@ def render_profile_card_html(
     exclusive_holder_id: str = "",
     is_exclusive: bool = False,
     sulking_active: bool = False,
+    events: list[BondEvent] | tuple[BondEvent, ...] = (),
 ) -> str:
     stage = resolve_stage(profile, stages, config=config, exclusive_holder_id=exclusive_holder_id)
     prog = next_stage_progress(profile, stages, config=config, exclusive_holder_id=exclusive_holder_id)
@@ -212,6 +213,30 @@ def render_profile_card_html(
         """
         for m in milestones[:2]
     ) or f'<div class="ms-empty">{cloud_svg}还没有里程碑贴纸，继续创造共同回忆吧～</div>'
+
+    ev_rows = []
+    for ev in list(events)[:3]:
+        sign = "+" if ev.affinity_delta >= 0 else ""
+        delta_cls = "ev-pos" if ev.affinity_delta >= 0 else "ev-neg"
+        ev_rows.append(
+            f"""
+            <div class="ev-row">
+              <span class="ev-delta {delta_cls}">{sign}{ev.affinity_delta:g}</span>
+              <span class="ev-reason">{_esc(ev.reason or "日常互动")}</span>
+              <span class="ev-meta">{ev.affinity_after:g} · {_esc(_relative_time(ev.created_at))}</span>
+            </div>
+            """
+        )
+    events_section = (
+        f"""
+        <div class="ev-box">
+          <div class="ev-head">最近关系变化</div>
+          {''.join(ev_rows)}
+        </div>
+        """
+        if ev_rows
+        else ""
+    )
 
     orb_fill = max(20, min(95, int(round((profile.affinity / 1000.0) * 100))))
     hint_html = (
@@ -365,6 +390,20 @@ def render_profile_card_html(
     font-size: 11.5px; color: var(--accent); background: var(--accent-soft);
     padding: 4px 11px; border-radius: 999px; font-weight: 700;
   }}
+  .ev-box {{
+    margin-top: 12px; padding: 12px 15px; border-radius: 20px;
+    background: var(--paper-alt); box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 7px;
+  }}
+  .ev-head {{ font-size: 11.5px; font-weight: 800; color: var(--muted); }}
+  .ev-row {{ display: flex; align-items: center; gap: 8px; font-size: 12px; }}
+  .ev-delta {{
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; flex-shrink: 0;
+  }}
+  .ev-pos {{ background: #E6FAF0; color: #159957; }}
+  .ev-neg {{ background: #FFE6EC; color: #D93860; }}
+  .ev-reason {{ flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 500; }}
+  .ev-meta {{ font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }}
   .ms-wrap {{ margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }}
   .ms-item {{
     flex: 1 1 220px;
@@ -445,6 +484,7 @@ def render_profile_card_html(
       {hint_html}
     </div>
     {tags_row}
+    {events_section}
     <div class="ms-wrap">{ms_items}</div>
     <div class="footer">
       <span>{cloud_svg}Bond Journal · {_esc(role_name)}</span>

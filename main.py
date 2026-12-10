@@ -204,6 +204,7 @@ class BondJournalPlugin(Star):
             and (not holder or holder == profile.user_id)
         )
         milestones = self.engine.storage.list_milestones(role_key, user_id, limit=2)
+        events = self.engine.storage.list_events(role_key, user_id, limit=5)
         trend = self.engine.storage.get_daily_trend(role_key, user_id, days=14)
         avatar_url = f"https://q1.qlogo.cn/g?b=qq&nk={user_id}&s=640" if user_id.isdigit() else ""
 
@@ -221,13 +222,13 @@ class BondJournalPlugin(Star):
             exclusive_holder_id=holder,
             is_exclusive=is_exclusive,
             sulking_active=sulking_active,
+            events=events,
         )
         with tempfile.TemporaryDirectory() as tmp:
             img_path = await self.renderer.render_html_to_png(html_doc, Path(tmp) / "card.png", width=720)
             if img_path is not None:
                 yield event.image_result(str(img_path))
                 return
-        events = self.engine.storage.list_events(role_key, user_id, limit=5)
         yield event.plain_result(
             render_profile_card_text(profile, stages, effective_mood=eff_mood, milestones=milestones, events=events)
         )

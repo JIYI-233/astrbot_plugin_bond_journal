@@ -292,6 +292,7 @@ class BondWebAPI:
             is_exclusive = True
             sulking_active = False
             holder = "839423784"
+            events = []
         else:
             holder = self.engine.effective_exclusive_holder(role_key, config=cfg)
             eff_mood = self.engine.current_mood(profile, config=cfg)
@@ -299,7 +300,9 @@ class BondWebAPI:
             is_exclusive = bool(cfg.exclusive_mode and profile.stage_level >= cfg.exclusive_min_level and (not holder or holder == profile.user_id))
             milestones = self.engine.storage.list_milestones(role_key, user_id, limit=2)
             trend = self.engine.storage.get_daily_trend(role_key, user_id, days=14)
+            events = self.engine.storage.list_events(role_key, user_id, limit=5)
 
+        avatar_url = f"https://q1.qlogo.cn/g?b=qq&nk={profile.user_id}&s=640" if str(profile.user_id).isdigit() else ""
         doc = render_profile_card_html(
             profile,
             stages,
@@ -309,9 +312,11 @@ class BondWebAPI:
             role_name=role_key or "西格莉卡",
             theme=theme,
             accent=accent,
+            avatar_url=avatar_url,
             config=cfg,
             exclusive_holder_id=holder,
             is_exclusive=is_exclusive,
             sulking_active=sulking_active,
+            events=events,
         )
         return _json_ok({"html": doc})
