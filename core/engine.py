@@ -404,7 +404,11 @@ class BondEngine:
             profile.stable_impression = " ".join(eff_draft.stable_impression.split())[:240]
         if eff_draft.interaction_hint.strip():
             profile.interaction_hint = " ".join(eff_draft.interaction_hint.split())[:200]
-        if eff_draft.new_tags:
+        if eff_draft.custom_address.strip():
+            profile.custom_address = " ".join(eff_draft.custom_address.split())[:24]
+        if eff_draft.replace_tags:
+            profile.tags = merge_tags([], eff_draft.replace_tags, cap=cfg.max_tags)
+        elif eff_draft.new_tags:
             profile.tags = merge_tags(profile.tags, eff_draft.new_tags, cap=cfg.max_tags)
 
         entered_sulking = False

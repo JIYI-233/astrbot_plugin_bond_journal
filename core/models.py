@@ -281,7 +281,9 @@ class EvaluationDraft:
     character_note: str = ""
     stable_impression: str = ""
     interaction_hint: str = ""
+    custom_address: str = ""
     new_tags: list[str] = field(default_factory=list)
+    replace_tags: list[str] = field(default_factory=list)
 
 
 @dataclass

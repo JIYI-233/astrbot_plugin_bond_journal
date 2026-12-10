@@ -16,8 +16,8 @@ LLMCallback = Callable[[str, str], Awaitable[str]]
 BreakthroughCallback = Callable[[ApplyOutcome, dict[str, Any]], Awaitable[None]]
 
 
-EVALUATOR_SYSTEM_PROMPT = """你是一个细腻、克制、客观的「角色关系与好感度评估器」。
-你会阅读角色与某位用户在最近几轮中的真实互动，严格按 JSON 输出本批次的关系变化。
+EVALUATOR_SYSTEM_PROMPT = """你是角色的「私人羁绊手账记录者」。
+你正在替角色整理她与某位用户在最近几轮对话后的真实心意与关系档案。请严格结合【角色本人在对话中的真实态度】输出合法 JSON。
 
 分量参考（选最贴近的一条给确定数字，不要一律判 1，也不要一律判 2）：
 - 寒暄 / 接梗 / 发表情包 / 无信息量的一两句 = 1
@@ -28,14 +28,19 @@ EVALUATOR_SYSTEM_PROMPT = """你是一个细腻、克制、客观的「角色关
 - 袒露压在心里的心事 / 在冲突里坚定站你这边 / 长期承诺 = 6~8
 - 敷衍 / 冒犯 / 冷暴力 = 负分（-1 ~ -12）
 
-其他字段规则：
+字段与关系标签铁律：
 1. 三维子属性：intimacy_delta（亲密，-5~+6）、trust_delta（信任，-6~+6）、familiarity_delta（熟悉，0~+4）、mood_delta（短期情绪温度，-25~+25）。
 2. reason（必填，具体不空泛）：写清具体发生了什么（如“晨间主动道早安并关心作息”），禁止只写“聊得很开心/氛围不错”。
-3. stable_impression（选填，写了才覆盖）：仅当长期稳定印象有实质推进时才写一句概括（≤120字），否则留空 ""。
+3. stable_impression（选填，写了才覆盖）：站在角色细腻的内心视角，仅当长期稳定印象有实质推进时才写一句概括（≤120字），否则留空 ""。
 4. interaction_hint（选填，写了才覆盖）：仅当当下相处模式/互动方向有变化时才写一句短提示（如“亲昵日常，继续撒娇打闹”），否则留空 ""。
-5. new_tags（选填数组）：仅当出现值得保留的新关系标签（如“专属称呼”“撒糖日常”“夜聊搭子”）时才填入 1~2 个短词，否则留 []。
-6. milestone：绝大多数普通聊天填 null；仅当发生真正值得珍藏的关系转折、重要约定或感动名场面时，填 {"title": "≤16字标题", "summary": "一句简短记录"}。
-7. character_note：用角色第一人称写一句 15~45 字的手账寄语（不要出现系统术语或数字）。
+5. custom_address（选填，写了才覆盖）：仅当对话中双方约定了新的专属称呼（如“前辈”“老公”“小太阳”）且【角色明确答应/自然喊出口】时才填入新称呼；若角色拒绝、害羞未答应或未涉及，必须留空 ""。
+6. new_tags / replace_tags（选填数组，关系标签核心规则）：
+   - 【只写三类长期标签】：① 身份名分或宠溺爱称（如“专属前辈”“小太阳”“老公”“唯一依赖”）；② 关系特权（如“偏爱特例”“无条件护短”）；③ 稳定相处气质（如“撒娇日常”“撒糖日常”“黏人小猫”）。
+   - 【严禁写入】：严禁把一次性具体行程或动作事件写成标签（如“接放学约定”“接送约定”“见面亲亲”“吃晚饭”——这些属于 reason 或 milestone，不要放进标签）；严禁写“专属称呼”这类抽象系统元词。
+   - 【双向盖章原则（看角色真实态度）】：如果用户提出希望加上某个具体标签或名分，必须核查角色的回复——仅当角色明确答应、盖章认可时，才按双方约定的原词写入 new_tags；如果角色拒绝、傲娇没答应、敷衍或岔开话题，坚决不加！
+   - 【拒绝近义重复】：对照下方给出的“已有标签”，绝不造近义重复词。如果平时没出现真正的新定位就留空 []；如果发现已有标签里有重复或过时的流水词，可以在 replace_tags 中给出精炼合并后的完整标签列表（≤6 个，否则留空 []）。
+7. milestone：绝大多数普通聊天填 null；仅当发生真正值得珍藏的关系转折、正式盖章名分、重要约定或感动名场面时，填 {"title": "≤16字标题", "summary": "一句简短记录"}。
+8. character_note：用角色第一人称写一句 15~45 字的手账寄语（不要出现系统术语或数字）。
 
 只输出合法 JSON，不要输出任何额外说明或 Markdown 解释：
 {
@@ -47,7 +52,9 @@ EVALUATOR_SYSTEM_PROMPT = """你是一个细腻、克制、客观的「角色关
   "reason": "具体变动原因",
   "stable_impression": "",
   "interaction_hint": "",
+  "custom_address": "",
   "new_tags": [],
+  "replace_tags": [],
   "milestone": null,
   "character_note": "角色第一人称寄语"
 }"""
@@ -90,13 +97,15 @@ def parse_evaluation_json(raw_text: str) -> EvaluationDraft | None:
         ms_title = str(ms.get("title") or "").strip()[:60]
         ms_summary = str(ms.get("summary") or "").strip()[:200]
 
-    raw_tags = data.get("new_tags") or data.get("tags") or []
-    if isinstance(raw_tags, str):
-        parsed_tags = [t.strip()[:24] for t in raw_tags.replace("、", ",").replace("，", ",").split(",") if t.strip()]
-    elif isinstance(raw_tags, list):
-        parsed_tags = [str(t).strip()[:24] for t in raw_tags if str(t).strip()]
-    else:
-        parsed_tags = []
+    def _parse_tag_list(raw: Any) -> list[str]:
+        if isinstance(raw, str):
+            return [t.strip()[:24] for t in raw.replace("、", ",").replace("，", ",").split(",") if t.strip()]
+        if isinstance(raw, list):
+            return [str(t).strip()[:24] for t in raw if str(t).strip()]
+        return []
+
+    parsed_tags = _parse_tag_list(data.get("new_tags") or data.get("tags") or [])
+    parsed_replace_tags = _parse_tag_list(data.get("replace_tags") or [])
 
     return EvaluationDraft(
         affinity_delta=_num("affinity_delta", -15.0, 15.0),
@@ -110,7 +119,9 @@ def parse_evaluation_json(raw_text: str) -> EvaluationDraft | None:
         character_note=str(data.get("character_note") or "").strip()[:160],
         stable_impression=str(data.get("stable_impression") or "").strip()[:240],
         interaction_hint=str(data.get("interaction_hint") or "").strip()[:200],
+        custom_address=str(data.get("custom_address") or "").strip()[:24],
         new_tags=parsed_tags[:6],
+        replace_tags=parsed_replace_tags[:6],
     )
 
 
@@ -225,10 +236,15 @@ class BatchBondEvaluator:
         except asyncio.CancelledError:
             return
 
-    def _build_user_prompt(self, buf: SessionBuffer, stage: StageConfig, affinity: float) -> str:
+    def _build_user_prompt(self, buf: SessionBuffer, stage: StageConfig, profile: Any) -> str:
+        existing_tags = "、".join(profile.tags) if getattr(profile, "tags", None) else "暂无"
+        cur_addr = getattr(profile, "custom_address", "") or "未设定"
+        cur_imp = getattr(profile, "stable_impression", "") or "尚未沉淀"
         lines = [
             f"场景：{'私聊' if buf.scope == 'private' else '群聊'}",
-            f"对象：{buf.nickname or buf.user_id}（当前阶段：{stage.name}，主好感：{affinity:.1f}）",
+            f"对象：{buf.nickname or buf.user_id}（当前阶段：{stage.name}，主好感：{profile.affinity:.1f}，当前称呼：{cur_addr}）",
+            f"已有关系标签：{existing_tags}",
+            f"当前稳定印象：{cur_imp}",
             "本批次对话记录：",
         ]
         for idx, t in enumerate(buf.turns, 1):
@@ -255,7 +271,7 @@ class BatchBondEvaluator:
             )
             stages = self.engine.storage.load_stages()
             stage = resolve_stage(profile, stages)
-            user_prompt = self._build_user_prompt(buf, stage, profile.affinity)
+            user_prompt = self._build_user_prompt(buf, stage, profile)
 
             raw = await self.llm_call(EVALUATOR_SYSTEM_PROMPT, user_prompt)
             draft = parse_evaluation_json(raw)
