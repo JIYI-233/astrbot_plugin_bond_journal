@@ -195,7 +195,7 @@
     }
     wrap.innerHTML = profiles.map((p) => {
       const active = state.selected && state.selected.role_key === p.role_key && state.selected.user_id === p.user_id;
-      const display = p.alias || p.nickname || p.user_id;
+      const display = p.custom_address || p.nickname || p.user_id;
       const moodTag = p.sulking_active ? "🌧 闹别扭" : p.is_exclusive ? "★ 专属" : `Lv.${p.stage_level}`;
       return `<button class="friend-card ${active ? "selected" : ""}" data-role="${esc(p.role_key)}" data-uid="${esc(p.user_id)}">
         ${avatarHtml(p.user_id, display, "mini-avatar")}
@@ -235,7 +235,7 @@
     const prog = data.progress || {};
     const curStage = prog.current || {};
     const nextStage = prog.next || null;
-    const display = p.alias || p.nickname || p.user_id;
+    const display = p.custom_address || p.nickname || p.user_id;
 
     $("emptyDetail").classList.add("hidden");
     $("detailStage").classList.remove("hidden");
@@ -258,7 +258,7 @@
     $("detailName").textContent = display;
     $("detailSub").textContent = `ID: ${p.user_id} · 角色: ${p.role_key} · Lv.${curStage.level || p.stage_level} ${curStage.name || ""}`;
 
-    const pct = Math.max(4, Math.min(100, Math.round((prog.ratio || 0) * 100)));
+    const pct = Math.max(4, Math.min(100, Math.round((prog.progress || 0) * 100)));
     $("detailProgressFill").style.width = `${pct}%`;
     $("detailProgressText").textContent = nextStage ? `距 Lv.${nextStage.level} ${nextStage.name} · ${pct}%` : "已达最高羁绊阶段 ✦";
 
@@ -293,7 +293,7 @@
     $("trendChart").innerHTML = renderSmoothTrendSvg(data.trend || []);
 
     // Edit form prefill
-    $("editAlias").value = p.alias || "";
+    $("editAlias").value = p.custom_address || "";
     $("editAffinity").value = Math.round(p.affinity || 0);
     $("editIntimacy").value = intr;
     $("editTrust").value = tr;
@@ -331,7 +331,7 @@
     const evs = data.events || [];
     $("eventsList").innerHTML = evs.length
       ? evs.map((e) => {
-          const d = Number(e.delta_affinity || 0);
+          const d = Number(e.affinity_delta || 0);
           const sign = d >= 0 ? `+${d.toFixed(1)}` : d.toFixed(1);
           return `<div class="tl-item">
             <div>
@@ -355,12 +355,12 @@
       <div class="secret-card" data-idx="${idx}">
         <div class="secret-top">
           <input class="candy-input sec-title" value="${esc(s.title || "")}" placeholder="心事标题（如：儿时的故乡记忆）" />
-          <input class="candy-input sec-lv" type="number" min="1" max="8" value="${s.min_level ?? 5}" title="解锁最低等级" />
-          <input class="candy-input sec-kw" value="${esc((s.trigger_keywords || []).join(", "))}" placeholder="触发词（逗号分隔）" />
+          <input class="candy-input sec-lv" type="number" min="1" max="8" value="${s.min_stage ?? 4}" title="解锁最低等级" />
+          <input class="candy-input sec-kw" value="${esc((s.triggers || []).join(", "))}" placeholder="触发词（逗号分隔）" />
           <button class="btn-danger btn-sm sec-del">删除</button>
         </div>
         <textarea class="candy-input sec-content" rows="2" placeholder="达到等级后允许袒露的心事内容...">${esc(s.content || "")}</textarea>
-        <input class="candy-input sec-avoid" value="${esc(s.avoidance_hint || "")}" placeholder="未达标时的回避指引（如：轻轻转移话题）" />
+        <input class="candy-input sec-avoid" value="${esc(s.avoid_hint || "")}" placeholder="未达标时的回避指引（如：轻轻转移话题）" />
       </div>
     `).join("");
 
@@ -374,12 +374,13 @@
   }
 
   function collectSecrets() {
-    return Array.from(document.querySelectorAll("#secretsList .secret-card")).map((card) => ({
+    return Array.from(document.querySelectorAll("#secretsList .secret-card")).map((card, idx) => ({
+      id: (state.secrets[idx] && state.secrets[idx].id) || undefined,
       title: card.querySelector(".sec-title").value.trim(),
-      min_level: Number(card.querySelector(".sec-lv").value) || 5,
-      trigger_keywords: card.querySelector(".sec-kw").value.split(/[,，]/).map((x) => x.trim()).filter(Boolean),
+      min_stage: Number(card.querySelector(".sec-lv").value) || 4,
+      triggers: card.querySelector(".sec-kw").value.split(/[,，]/).map((x) => x.trim()).filter(Boolean),
       content: card.querySelector(".sec-content").value.trim(),
-      avoidance_hint: card.querySelector(".sec-avoid").value.trim(),
+      avoid_hint: card.querySelector(".sec-avoid").value.trim(),
     })).filter((x) => x.title);
   }
 
@@ -393,9 +394,9 @@
           <input class="candy-input st-name" value="${esc(st.name || "")}" placeholder="阶段名称" />
           <input class="candy-input st-aff" type="number" value="${st.min_affinity ?? 0}" title="最低好感" placeholder="好感≥" />
           <input class="candy-input st-trust" type="number" value="${st.min_trust ?? 0}" title="最低信任" placeholder="信任≥" />
-          <input class="candy-input st-days" type="number" value="${st.min_days ?? 0}" title="最少相识天数" placeholder="天数≥" />
+          <input class="candy-input st-days" type="number" value="${st.min_active_days ?? 0}" title="最少相识天数" placeholder="天数≥" />
         </div>
-        <textarea class="candy-input st-prompt" rows="2" placeholder="该阶段注入给主模型的相处氛围指引...">${esc(st.prompt_hint || "")}</textarea>
+        <textarea class="candy-input st-prompt" rows="2" placeholder="该阶段注入给主模型的相处氛围指引...">${esc(st.behavior_prompt || "")}</textarea>
       </div>
     `).join("");
   }
@@ -410,8 +411,8 @@
         name: card.querySelector(".st-name").value.trim() || orig.name || `Lv.${lv}`,
         min_affinity: Number(card.querySelector(".st-aff").value) || 0,
         min_trust: Number(card.querySelector(".st-trust").value) || 0,
-        min_days: Number(card.querySelector(".st-days").value) || 0,
-        prompt_hint: card.querySelector(".st-prompt").value.trim(),
+        min_active_days: Number(card.querySelector(".st-days").value) || 0,
+        behavior_prompt: card.querySelector(".st-prompt").value.trim(),
       };
     });
   }
@@ -447,8 +448,8 @@
     $("cfgSulkThreshold").value = c.sulking_threshold ?? -40;
     $("cfgReconcileBonus").value = c.reconcile_trust_bonus ?? 3;
     $("cfgExclusiveUid").value = c.exclusive_user_id || "";
-    $("cfgEnabled").checked = c.enabled !== false;
-    $("cfgInjectPrompt").checked = c.inject_prompt !== false;
+    $("cfgNotifyBreakthrough").checked = c.notify_on_breakthrough !== false;
+    $("cfgInjectPrompt").checked = c.inject_prompt_context !== false;
     $("cfgExclusiveMode").checked = c.exclusive_mode !== false;
   }
 
@@ -521,7 +522,7 @@
       try {
         await apiPost("profile/update", {
           role_key: roleKey, user_id: uid,
-          patch: { nickname: nick || uid, alias: nick, affinity: aff },
+          patch: { nickname: nick || uid, custom_address: nick, affinity: aff },
           reason: "WebUI 手动建档",
         });
         $("newUserId").value = "";
@@ -539,7 +540,7 @@
     $("saveProfileBtn").addEventListener("click", async () => {
       if (!state.selected) return;
       const patch = {
-        alias: $("editAlias").value.trim(),
+        custom_address: $("editAlias").value.trim(),
         affinity: Number($("editAffinity").value),
         intimacy: Number($("editIntimacy").value),
         trust: Number($("editTrust").value),
@@ -595,7 +596,7 @@
     // Secrets
     $("addSecretBtn").addEventListener("click", () => {
       state.secrets = collectSecrets();
-      state.secrets.push({ title: "", min_level: 5, trigger_keywords: [], content: "", avoidance_hint: "" });
+      state.secrets.push({ title: "", min_stage: 4, triggers: [], content: "", avoid_hint: "" });
       renderSecrets();
     });
     $("saveSecretsBtn").addEventListener("click", async () => {
@@ -632,8 +633,8 @@
         sulking_threshold: Number($("cfgSulkThreshold").value) || -40,
         reconcile_trust_bonus: Number($("cfgReconcileBonus").value) || 3,
         exclusive_user_id: $("cfgExclusiveUid").value.trim(),
-        enabled: $("cfgEnabled").checked,
-        inject_prompt: $("cfgInjectPrompt").checked,
+        notify_on_breakthrough: $("cfgNotifyBreakthrough").checked,
+        inject_prompt_context: $("cfgInjectPrompt").checked,
         exclusive_mode: $("cfgExclusiveMode").checked,
       };
       try {
