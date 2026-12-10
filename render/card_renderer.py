@@ -396,14 +396,17 @@ def render_profile_card_html(
     display: flex; flex-direction: column; gap: 7px;
   }}
   .ev-head {{ font-size: 11.5px; font-weight: 800; color: var(--muted); }}
-  .ev-row {{ display: flex; align-items: center; gap: 8px; font-size: 12px; }}
+  .ev-row {{ display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; line-height: 1.45; }}
   .ev-delta {{
-    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; flex-shrink: 0;
+    font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; margin-top: 1px;
   }}
   .ev-pos {{ background: #E6FAF0; color: #159957; }}
   .ev-neg {{ background: #FFE6EC; color: #D93860; }}
-  .ev-reason {{ flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 500; }}
-  .ev-meta {{ font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }}
+  .ev-reason {{
+    flex: 1; min-width: 0; color: var(--ink); font-weight: 500;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }}
+  .ev-meta {{ font-size: 10.5px; color: var(--muted); white-space: nowrap; flex-shrink: 0; margin-top: 1px; }}
   .ms-wrap {{ margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }}
   .ms-item {{
     flex: 1 1 220px;
