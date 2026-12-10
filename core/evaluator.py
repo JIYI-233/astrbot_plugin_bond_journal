@@ -31,8 +31,8 @@ EVALUATOR_SYSTEM_PROMPT = """你是角色的「私人羁绊手账记录者」。
 字段与关系标签铁律：
 1. 三维子属性：intimacy_delta（亲密，-5~+6）、trust_delta（信任，-6~+6）、familiarity_delta（熟悉，0~+4）、mood_delta（短期情绪温度，-25~+25）。
 2. reason（必填，简短具体，严格控制在 12~24 字以内）：一针见血写清具体发生了什么（如“晨间主动道早安并关心作息”“约定放学一起吃晚饭”），禁止长篇大论，也禁止只写“聊得很开心/氛围不错”。
-3. stable_impression（选填，写了才覆盖）：站在角色细腻的内心视角，仅当长期稳定印象有实质推进时才写一句概括（≤120字），否则留空 ""。
-4. interaction_hint（选填，写了才覆盖）：仅当当下相处模式/互动方向有变化时才写一句短提示（如“亲昵日常，继续撒娇打闹”），否则留空 ""。
+3. stable_impression（选填，写了才覆盖，20~60字）：站在角色细腻的内心视角，概括“Ta在角色心里是什么样的人、带来怎样的情绪价值与定位”（如“总是把小事放在心上、让人很有安全感的可靠前辈，温柔又偏爱”）。严禁写成某一次具体行程的流水账（不要写“今天约了去吃晚饭”）。若下方显示当前稳定印象为“尚未沉淀”，本轮请先写出第一版印象；已有印象时，仅当有实质深化或新特质浮现时才更新，否则留空 ""。
+4. interaction_hint（选填，写了才覆盖，8~24字）：用极简自然的话概括当下的整体相处基调与互动风格（如“亲昵日常，继续撒娇打闹”“熟络好友，轻松互损聊日常”）。严禁写具体行程（如“接放学·共进晚餐”），也不要用“可延续……”等生硬公文腔；仅当整体相处模式变化或当前为空时才填写，否则留空 ""。
 5. custom_address（选填，写了才覆盖）：仅当对话中双方约定了新的专属称呼（如“前辈”“老公”“小太阳”）且【角色明确答应/自然喊出口】时才填入新称呼；若角色拒绝、害羞未答应或未涉及，必须留空 ""。
 6. new_tags / replace_tags（选填数组，关系标签核心规则）：
    - 【只写三类长期标签】：① 身份名分或宠溺爱称（如“专属前辈”“小太阳”“老公”“唯一依赖”）；② 关系特权（如“偏爱特例”“无条件护短”）；③ 稳定相处气质（如“撒娇日常”“撒糖日常”“黏人小猫”）。
@@ -240,11 +240,13 @@ class BatchBondEvaluator:
         existing_tags = "、".join(profile.tags) if getattr(profile, "tags", None) else "暂无"
         cur_addr = getattr(profile, "custom_address", "") or "未设定"
         cur_imp = getattr(profile, "stable_impression", "") or "尚未沉淀"
+        cur_hint = getattr(profile, "interaction_hint", "") or "尚未设定"
         lines = [
             f"场景：{'私聊' if buf.scope == 'private' else '群聊'}",
             f"对象：{buf.nickname or buf.user_id}（当前阶段：{stage.name}，主好感：{profile.affinity:.1f}，当前称呼：{cur_addr}）",
             f"已有关系标签：{existing_tags}",
             f"当前稳定印象：{cur_imp}",
+            f"当前互动提示：{cur_hint}",
             "本批次对话记录：",
         ]
         for idx, t in enumerate(buf.turns, 1):
