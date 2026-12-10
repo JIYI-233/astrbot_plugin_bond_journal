@@ -188,6 +188,21 @@ def render_profile_card_html(
     tags_html = "".join(f'<span class="tag-chip">{_esc(t)}</span>' for t in (profile.tags or [])[:6])
     tags_row = f'<div class="tag-row">{tags_html}</div>' if tags_html else ""
 
+    cloud_svg = (
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:3px">'
+        '<path d="M7.5 18.5h9.2a4.3 4.3 0 0 0 .8-8.5A5.5 5.5 0 0 0 6.8 8.8 3.9 3.9 0 0 0 7.5 18.5Z" fill="#FF89B0"/></svg>'
+    )
+    sun_svg = (
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:3px">'
+        '<circle cx="12" cy="12" r="5" fill="#F59E0B"/>'
+        '<path d="M12 2.5v2.2M12 19.3v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/></svg>'
+    )
+    mail_svg = (
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:4px">'
+        '<rect x="3" y="5.5" width="18" height="13" rx="3.5" fill="#FFE0EB" stroke="#FF759F" stroke-width="1.8"/>'
+        '<path d="M4.5 8l7.5 5 7.5-5" stroke="#FF759F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    )
+
     ms_items = "".join(
         f"""
         <div class="ms-item">
@@ -196,11 +211,11 @@ def render_profile_card_html(
         </div>
         """
         for m in milestones[:2]
-    ) or '<div class="ms-empty">☁ 还没有里程碑贴纸，继续创造共同回忆吧～</div>'
+    ) or f'<div class="ms-empty">{cloud_svg}还没有里程碑贴纸，继续创造共同回忆吧～</div>'
 
     orb_fill = max(20, min(95, int(round((profile.affinity / 1000.0) * 100))))
     hint_html = (
-        f'<div class="hint-line">💌 互动小贴士：{_esc(profile.interaction_hint)}</div>'
+        f'<div class="hint-line">{mail_svg}互动小贴士：{_esc(profile.interaction_hint)}</div>'
         if profile.interaction_hint
         else ""
     )
@@ -218,7 +233,7 @@ def render_profile_card_html(
     margin: 0 auto;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
     padding: 18px;
   }}
   .card {{
@@ -255,8 +270,8 @@ def render_profile_card_html(
   .sub-meta {{ font-size: 12px; color: var(--muted); margin-top: 5px; font-weight: 600; }}
   .heart-orb {{
     position: relative; width: 82px; height: 82px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-    background: linear-gradient(180deg, #FFE8F1 0%, #FFD0E3 100%);
-    box-shadow: 0 12px 24px rgba(255, 117, 159, 0.34), inset 0 4px 10px rgba(255,255,255,0.78);
+    background: linear-gradient(180deg, #FFD3E4 0%, #FFA6C6 100%);
+    box-shadow: 0 12px 24px rgba(255, 117, 159, 0.34), inset 0 4px 10px rgba(255,255,255,0.65);
     display: flex; align-items: center; justify-content: center;
   }}
   .heart-orb-wave {{
@@ -385,7 +400,7 @@ def render_profile_card_html(
             {exclusive_badge}
             {sulk_badge}
           </div>
-          <div class="sub-meta">☁ 已陪伴 {profile.active_days} 天 · 连续互动 {profile.streak_days} 天 · Lv.{stage.level}</div>
+          <div class="sub-meta">{cloud_svg}已陪伴 {profile.active_days} 天 · 连续互动 {profile.streak_days} 天 · Lv.{stage.level}</div>
         </div>
       </div>
       <div class="heart-orb">
@@ -402,7 +417,7 @@ def render_profile_card_html(
         <div class="metric-box">
           <div class="score-top">
             <span class="stage-badge">Lv.{stage.level} · {_esc(stage.name)}</span>
-            <span class="mood-pill">☀ {_esc(mood_txt)} ({mood_sign}{effective_mood:.0f})</span>
+            <span class="mood-pill">{sun_svg}{_esc(mood_txt)} ({mood_sign}{effective_mood:.0f})</span>
           </div>
           <div class="bar-track"><div class="bar-fill"></div></div>
           <div class="next-hint">{_esc(next_info)}</div>
@@ -432,7 +447,7 @@ def render_profile_card_html(
     {tags_row}
     <div class="ms-wrap">{ms_items}</div>
     <div class="footer">
-      <span>☁ Bond Journal · {_esc(role_name)}</span>
+      <span>{cloud_svg}Bond Journal · {_esc(role_name)}</span>
       <span>UID {_esc(profile.user_id)}</span>
     </div>
   </div>
@@ -480,7 +495,7 @@ def render_leaderboard_card_html(
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
     width: 100%; max-width: 640px; margin: 0 auto; background: var(--bg); color: var(--ink);
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
     padding: 18px;
   }}
   .card {{
