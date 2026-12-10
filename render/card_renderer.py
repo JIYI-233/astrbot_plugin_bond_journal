@@ -40,32 +40,40 @@ def _esc(val: Any) -> str:
 
 
 def _theme_vars(theme: str, accent: str) -> str:
-    acc = ACCENTS.get(accent, {"primary": "#2563EB", "soft": "#EFF6FF", "soft_dark": "#1E293B", "ring": "#60A5FA"})
-    if accent == "sage":
-        # Clean minimalist default accent: crisp modern slate-blue
-        acc = {"primary": "#2563EB", "soft": "#EFF6FF", "soft_dark": "#1E293B", "ring": "#60A5FA"}
     if theme == "dark":
-        return f"""
-        --bg: #0F1115;
-        --paper: #161920;
-        --paper-alt: #1D212A;
-        --ink: #F3F4F6;
-        --muted: #9CA3AF;
-        --border: #2A2F3A;
-        --accent: {acc['ring']};
-        --accent-soft: {acc['soft_dark']};
-        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        return """
+        --bg: linear-gradient(150deg, #0F1115 0%, #1E1B34 52%, #172133 100%);
+        --paper: rgba(31, 34, 58, 0.92);
+        --paper-alt: rgba(255, 255, 255, 0.055);
+        --quote-bg: linear-gradient(135deg, rgba(110, 168, 254, 0.14), rgba(255, 117, 159, 0.14));
+        --ink: #EEF1FF;
+        --muted: #9BA3C9;
+        --border: rgba(175, 190, 255, 0.15);
+        --accent: #FF89B0;
+        --accent-blue: #6EA8FE;
+        --accent-violet: #A78BFA;
+        --accent-soft: rgba(255, 117, 159, 0.18);
+        --amber-bg: rgba(251, 191, 36, 0.16);
+        --amber-ink: #FCD34D;
+        --shadow: 0 20px 50px rgba(6, 8, 22, 0.52), inset 0 1.5px 0 rgba(255, 255, 255, 0.12);
+        --shadow-sm: 0 8px 20px rgba(6, 8, 22, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         """
-    return f"""
-    --bg: #F5F6F8;
-    --paper: #FFFFFF;
-    --paper-alt: #F9FAFB;
-    --ink: #111827;
-    --muted: #6B7280;
-    --border: #E5E7EB;
-    --accent: {acc['primary']};
-    --accent-soft: {acc['soft']};
-    --shadow: 0 4px 20px rgba(17, 24, 39, 0.06);
+    return """
+    --bg: linear-gradient(150deg, #EEF6FF 0%, #FDF2F8 52%, #FFF9EE 100%);
+    --paper: rgba(255, 255, 255, 0.92);
+    --paper-alt: #F6F9FF;
+    --quote-bg: linear-gradient(135deg, #F5FAFF 0%, #FFF4F9 100%);
+    --ink: #36395A;
+    --muted: #7C82A6;
+    --border: rgba(145, 166, 220, 0.2);
+    --accent: #FF759F;
+    --accent-blue: #5B8DEF;
+    --accent-violet: #8B6BF5;
+    --accent-soft: #FFF0F5;
+    --amber-bg: #FFF5E4;
+    --amber-ink: #C27429;
+    --shadow: 0 20px 48px rgba(132, 155, 210, 0.22), inset 0 2.5px 0 rgba(255, 255, 255, 0.96), inset 0 -5px 14px rgba(205, 220, 255, 0.24);
+    --shadow-sm: 0 8px 18px rgba(132, 155, 210, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
     """
 
 
@@ -184,11 +192,18 @@ def render_profile_card_html(
         f"""
         <div class="ms-item">
           <span class="ms-date">{_esc(m.created_at[:10])}</span>
-          <span class="ms-title">{_esc(m.title)}</span>
+          <span class="ms-title">✦ {_esc(m.title)}</span>
         </div>
         """
         for m in milestones[:2]
-    ) or '<div class="ms-empty">还没有里程碑贴纸，继续创造共同回忆吧～</div>'
+    ) or '<div class="ms-empty">☁ 还没有里程碑贴纸，继续创造共同回忆吧～</div>'
+
+    orb_fill = max(20, min(95, int(round((profile.affinity / 1000.0) * 100))))
+    hint_html = (
+        f'<div class="hint-line">💌 互动小贴士：{_esc(profile.interaction_hint)}</div>'
+        if profile.interaction_hint
+        else ""
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -197,18 +212,19 @@ def render_profile_card_html(
 <style>
   :root {{ {_theme_vars(theme, accent)} }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{
-    width: 720px;
+  html, body {{
+    width: 100%;
+    max-width: 740px;
+    margin: 0 auto;
     background: var(--bg);
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    padding: 20px;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 18px;
   }}
   .card {{
     background: var(--paper);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 26px 28px;
+    border-radius: 30px;
+    padding: 24px 26px;
     box-shadow: var(--shadow);
   }}
   .header {{
@@ -217,70 +233,89 @@ def render_profile_card_html(
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1.5px dashed var(--border);
   }}
-  .user-left {{ display: flex; align-items: center; gap: 14px; }}
+  .user-left {{ display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }}
   .avatar-img, .avatar-fallback {{
-    width: 54px; height: 54px; border-radius: 50%;
-    border: 1.5px solid var(--border);
+    width: 58px; height: 58px; border-radius: 20px; flex-shrink: 0;
     object-fit: cover;
+    box-shadow: 0 8px 18px rgba(255, 117, 159, 0.25), inset 0 2px 4px rgba(255,255,255,0.55);
   }}
   .avatar-fallback {{
     display: flex; align-items: center; justify-content: center;
-    background: var(--accent-soft); color: var(--accent);
-    font-size: 22px; font-weight: 700;
+    background: linear-gradient(145deg, #FF9EBB, #FF6F9C); color: #fff;
+    font-size: 23px; font-weight: 800;
   }}
-  .name-row {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-  .name {{ font-size: 20px; font-weight: 700; letter-spacing: -0.2px; }}
+  .name-row {{ display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }}
+  .name {{ font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }}
   .addr-pill {{
-    font-size: 11.5px; padding: 2px 9px; border-radius: 999px;
-    background: var(--paper-alt); color: var(--muted); border: 1px solid var(--border); font-weight: 500;
+    font-size: 11px; padding: 3px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700;
   }}
-  .sub-meta {{ font-size: 12.5px; color: var(--muted); margin-top: 5px; }}
-  .stage-badge {{
-    padding: 6px 14px; border-radius: 999px;
-    background: {stage.badge_color}; color: #fff;
-    font-size: 12.5px; font-weight: 600;
+  .sub-meta {{ font-size: 12px; color: var(--muted); margin-top: 5px; font-weight: 600; }}
+  .heart-orb {{
+    position: relative; width: 82px; height: 82px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: linear-gradient(180deg, #FFE8F1 0%, #FFD0E3 100%);
+    box-shadow: 0 12px 24px rgba(255, 117, 159, 0.34), inset 0 4px 10px rgba(255,255,255,0.78);
+    display: flex; align-items: center; justify-content: center;
   }}
+  .heart-orb-wave {{
+    position: absolute; left: 0; right: 0; bottom: 0; height: {orb_fill}%;
+    background: linear-gradient(180deg, #FF92B8, #FF679A);
+  }}
+  .heart-orb-inner {{
+    position: relative; z-index: 2; text-align: center; color: #fff;
+    text-shadow: 0 2px 8px rgba(196, 52, 102, 0.4);
+  }}
+  .heart-orb-inner strong {{ display: block; font-size: 22px; font-weight: 800; line-height: 1; }}
+  .heart-orb-inner small {{ display: block; font-size: 10px; font-weight: 700; margin-top: 3px; }}
   .grid {{
     display: grid;
     grid-template-columns: 1.25fr 0.95fr;
-    gap: 16px;
-    margin-top: 18px;
+    gap: 14px;
+    margin-top: 16px;
     align-items: stretch;
   }}
   .metric-box {{
     background: var(--paper-alt);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 18px;
+    border-radius: 22px;
+    padding: 15px 17px;
+    box-shadow: var(--shadow-sm);
   }}
-  .score-top {{ display: flex; align-items: baseline; justify-content: space-between; }}
-  .score-label {{ font-size: 12.5px; color: var(--muted); font-weight: 500; }}
-  .score-val {{ font-size: 32px; font-weight: 700; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }}
+  .score-top {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+  .stage-badge {{
+    padding: 4px 12px; border-radius: 999px;
+    background: linear-gradient(145deg, #74AEFF, #5687ED); color: #fff;
+    font-size: 11.5px; font-weight: 700;
+    box-shadow: 0 5px 12px rgba(91, 141, 239, 0.28);
+  }}
+  .mood-pill {{
+    background: var(--amber-bg); color: var(--amber-ink);
+    padding: 4px 11px; border-radius: 999px; font-weight: 700; font-size: 11.5px;
+  }}
   .bar-track {{
-    height: 7px; border-radius: 999px;
-    background: var(--border); margin: 12px 0 8px; overflow: hidden;
+    height: 8px; border-radius: 999px;
+    background: var(--border); margin: 12px 0 7px; overflow: hidden;
   }}
   .bar-fill {{
     height: 100%; width: {pct}%; border-radius: 999px;
-    background: var(--accent);
+    background: linear-gradient(90deg, #FF9EBB, #FF6F9C);
   }}
-  .next-hint {{ font-size: 12px; color: var(--muted); }}
-  .mood-row {{
-    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 12.5px;
+  .next-hint {{ font-size: 11.5px; color: var(--muted); font-weight: 600; }}
+  .tri-row {{
+    margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
   }}
-  .mood-pill {{
-    background: var(--accent-soft); color: var(--accent);
-    padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 12px;
+  .tri-cell {{
+    background: var(--paper); border-radius: 14px; padding: 8px 6px; text-align: center;
+    box-shadow: var(--shadow-sm);
   }}
+  .tri-cell small {{ display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }}
+  .tri-cell strong {{ display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }}
   .radar-box {{
     background: var(--paper-alt);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 22px;
+    padding: 10px;
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -289,50 +324,52 @@ def render_profile_card_html(
   .spark-wrap {{
     margin-top: 12px;
     background: var(--paper-alt);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 20px;
     padding: 10px 14px;
+    box-shadow: var(--shadow-sm);
   }}
   .spark-head {{
     display: flex; justify-content: space-between;
-    font-size: 11.5px; color: var(--muted); margin-bottom: 4px;
+    font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px;
   }}
-  .spark-empty {{ font-size: 12px; color: var(--muted); text-align: center; padding: 12px 0; }}
+  .spark-empty {{ font-size: 11.5px; color: var(--muted); text-align: center; padding: 10px 0; }}
   .note-box {{
     margin-top: 14px;
-    padding: 12px 16px;
-    border-left: 3px solid var(--accent);
-    background: var(--paper-alt);
-    border-radius: 0 10px 10px 0;
-    font-size: 13.5px;
+    padding: 14px 18px;
+    background: var(--quote-bg);
+    border-radius: 20px;
+    box-shadow: inset 0 2px 8px rgba(140, 160, 210, 0.12);
+    font-size: 13px;
     color: var(--ink);
-    line-height: 1.55;
+    line-height: 1.7;
+    font-weight: 500;
   }}
+  .hint-line {{ margin-top: 6px; font-size: 11.5px; color: var(--muted); }}
   .tag-row {{ margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }}
   .tag-chip {{
     font-size: 11.5px; color: var(--accent); background: var(--accent-soft);
-    padding: 3px 10px; border-radius: 999px; font-weight: 500;
+    padding: 4px 11px; border-radius: 999px; font-weight: 700;
   }}
   .ms-wrap {{ margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }}
   .ms-item {{
-    flex: 1 1 240px;
+    flex: 1 1 220px;
     display: flex; align-items: center; gap: 8px;
     background: var(--paper-alt);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 8px 12px;
-    font-size: 12.5px;
+    font-size: 12px;
+    box-shadow: var(--shadow-sm);
   }}
   .ms-date {{
-    font-size: 11px; color: var(--muted); font-weight: 600;
-    background: var(--paper); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px;
+    font-size: 10.5px; color: var(--muted); font-weight: 700;
+    background: var(--paper); padding: 2px 7px; border-radius: 8px;
   }}
-  .ms-title {{ font-weight: 600; }}
+  .ms-title {{ font-weight: 700; }}
   .ms-empty {{ font-size: 12px; color: var(--muted); }}
   .footer {{
-    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+    margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border);
     display: flex; justify-content: space-between;
-    font-size: 11px; color: var(--muted);
+    font-size: 11px; color: var(--muted); font-weight: 600;
   }}
 </style>
 </head>
@@ -341,37 +378,44 @@ def render_profile_card_html(
     <div class="header">
       <div class="user-left">
         {avatar_html}
-        <div>
+        <div style="min-width:0">
           <div class="name-row">
             <span class="name">{_esc(display_name)}</span>
             <span class="addr-pill">称呼 · {_esc(address)}</span>
             {exclusive_badge}
             {sulk_badge}
           </div>
-          <div class="sub-meta">已陪伴 {profile.active_days} 天 · 连续互动 {profile.streak_days} 天 · Lv.{stage.level}</div>
+          <div class="sub-meta">☁ 已陪伴 {profile.active_days} 天 · 连续互动 {profile.streak_days} 天 · Lv.{stage.level}</div>
         </div>
       </div>
-      <div class="stage-badge">{_esc(stage.name)}</div>
+      <div class="heart-orb">
+        <div class="heart-orb-wave"></div>
+        <div class="heart-orb-inner">
+          <strong>{profile.affinity:.1f}</strong>
+          <small>羁绊能量</small>
+        </div>
+      </div>
     </div>
 
     <div class="grid">
       <div>
         <div class="metric-box">
           <div class="score-top">
-            <span class="score-label">主好感度</span>
-            <span class="score-val">{profile.affinity:.1f}</span>
+            <span class="stage-badge">Lv.{stage.level} · {_esc(stage.name)}</span>
+            <span class="mood-pill">☀ {_esc(mood_txt)} ({mood_sign}{effective_mood:.0f})</span>
           </div>
           <div class="bar-track"><div class="bar-fill"></div></div>
           <div class="next-hint">{_esc(next_info)}</div>
-          <div class="mood-row">
-            <span style="color:var(--muted)">情绪温度 ({mood_sign}{effective_mood:.0f})</span>
-            <span class="mood-pill">{_esc(mood_txt)}</span>
+          <div class="tri-row">
+            <div class="tri-cell"><small>亲密</small><strong style="color:var(--accent-blue)">{int(round(profile.intimacy))}</strong></div>
+            <div class="tri-cell"><small>信任</small><strong style="color:var(--accent-violet)">{int(round(profile.trust))}</strong></div>
+            <div class="tri-cell"><small>熟悉</small><strong style="color:var(--accent)">{int(round(profile.familiarity))}</strong></div>
           </div>
         </div>
         <div class="spark-wrap">
           <div class="spark-head">
             <span>近 14 天羁绊曲线</span>
-            <span>亲密 {int(round(profile.intimacy))} · 信任 {int(round(profile.trust))} · 熟悉 {int(round(profile.familiarity))}</span>
+            <span>进度 {pct}%</span>
           </div>
           {_build_sparkline_svg(trend)}
         </div>
@@ -381,11 +425,14 @@ def render_profile_card_html(
       </div>
     </div>
 
-    <div class="note-box">{_esc(note_txt)}</div>
+    <div class="note-box">
+      “{_esc(note_txt)}”
+      {hint_html}
+    </div>
     {tags_row}
     <div class="ms-wrap">{ms_items}</div>
     <div class="footer">
-      <span>Bond Journal · {_esc(role_name)}</span>
+      <span>☁ Bond Journal · {_esc(role_name)}</span>
       <span>UID {_esc(profile.user_id)}</span>
     </div>
   </div>
@@ -432,37 +479,37 @@ def render_leaderboard_card_html(
   :root {{ {_theme_vars(theme, accent)} }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    width: 640px; background: var(--bg); color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    padding: 20px;
+    width: 100%; max-width: 640px; margin: 0 auto; background: var(--bg); color: var(--ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 18px;
   }}
   .card {{
-    background: var(--paper); border: 1px solid var(--border);
-    border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow);
+    background: var(--paper);
+    border-radius: 28px; padding: 24px 26px; box-shadow: var(--shadow);
   }}
   .title {{ font-size: 20px; font-weight: 800; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }}
-  .title span.sub {{ font-size: 12px; color: var(--muted); font-weight: 500; }}
+  .title span.sub {{ font-size: 12px; color: var(--muted); font-weight: 700; }}
   .row {{
     display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px; border-radius: 13px; background: var(--paper-alt);
-    border: 1px solid var(--border); margin-bottom: 9px;
+    padding: 11px 14px; border-radius: 18px; background: var(--paper-alt);
+    box-shadow: var(--shadow-sm); margin-bottom: 10px;
   }}
   .rank {{
-    width: 28px; height: 28px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
     font-weight: 800; font-size: 13px; flex-shrink: 0;
   }}
-  .rank-1 {{ background: #E9B949; color: #fff; }}
-  .rank-2 {{ background: #9CA3AF; color: #fff; }}
-  .rank-3 {{ background: #C88D55; color: #fff; }}
+  .rank-1 {{ background: linear-gradient(145deg, #FFD166, #F4A261); color: #fff; }}
+  .rank-2 {{ background: linear-gradient(145deg, #A5B4FC, #818CF8); color: #fff; }}
+  .rank-3 {{ background: linear-gradient(145deg, #F9A8D4, #F472B6); color: #fff; }}
   .rank-other {{ background: var(--accent-soft); color: var(--accent); }}
   .info {{ flex: 1; min-width: 0; }}
-  .info-top {{ display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }}
-  .uname {{ font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-  .badge {{ font-size: 11px; color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 600; flex-shrink: 0; }}
-  .bar {{ height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }}
-  .fill {{ height: 100%; background: var(--accent); border-radius: 999px; }}
-  .score {{ font-size: 16px; font-weight: 800; color: var(--accent); min-width: 54px; text-align: right; }}
+  .info-top {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }}
+  .uname {{ font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .badge {{ font-size: 11px; color: #fff; padding: 2px 9px; border-radius: 999px; font-weight: 700; flex-shrink: 0; }}
+  .bar {{ height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }}
+  .fill {{ height: 100%; background: linear-gradient(90deg, #74AEFF, #FF759F); border-radius: 999px; }}
+  .score {{ font-size: 17px; font-weight: 800; color: var(--accent); min-width: 54px; text-align: right; }}
   .empty {{ text-align: center; color: var(--muted); padding: 24px 0; }}
 </style>
 </head>
@@ -497,25 +544,25 @@ def render_breakthrough_card_html(
   :root {{ {_theme_vars(theme, accent)} }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    width: 560px; background: var(--bg); color: var(--ink);
-    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    width: 100%; max-width: 560px; margin: 0 auto; background: var(--bg); color: var(--ink);
+    font-family: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     padding: 18px;
   }}
   .card {{
-    background: var(--paper); border: 1.5px solid var(--accent);
-    border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow);
+    background: var(--paper);
+    border-radius: 28px; padding: 24px 26px; box-shadow: var(--shadow);
   }}
   .tag {{
-    display: inline-block; font-size: 11.5px; font-weight: 700;
+    display: inline-block; font-size: 11.5px; font-weight: 800;
     background: var(--accent-soft); color: var(--accent);
-    padding: 4px 11px; border-radius: 999px; margin-bottom: 10px;
+    padding: 5px 13px; border-radius: 999px; margin-bottom: 10px;
   }}
   .title {{ font-size: 21px; font-weight: 800; margin-bottom: 6px; }}
-  .sub {{ font-size: 13px; color: var(--muted); margin-bottom: 14px; }}
+  .sub {{ font-size: 13px; color: var(--muted); margin-bottom: 14px; font-weight: 600; }}
   .note {{
-    padding: 11px 14px; border-left: 3px solid var(--accent);
-    background: var(--paper-alt); border-radius: 0 10px 10px 0;
-    font-size: 13.5px; font-style: italic; line-height: 1.5;
+    padding: 13px 16px;
+    background: var(--quote-bg); border-radius: 18px;
+    font-size: 13.5px; line-height: 1.65;
   }}
 </style>
 </head>
