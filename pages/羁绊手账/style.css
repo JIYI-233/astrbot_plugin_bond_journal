@@ -121,13 +121,51 @@ button { border: none; background: none; cursor: pointer; }
   transition: transform 0.2s var(--ease);
 }
 .weather-pill:hover { transform: translateY(-1px); }
-.icon-candy {
-  width: 38px; height: 38px; border-radius: 15px;
-  background: var(--surface-soft); color: var(--ink);
-  box-shadow: var(--shadow-sm); display: grid; place-items: center; font-size: 15px;
-  transition: transform 0.2s;
+.weather-svg { flex-shrink: 0; }
+.sky-toggle {
+  position: relative; width: 58px; height: 32px; border-radius: 999px;
+  padding: 3px; flex-shrink: 0; overflow: hidden;
+  background: linear-gradient(135deg, #98CEFF 0%, #CAE6FF 58%, #FFE2F0 100%);
+  box-shadow: inset 0 2px 5px rgba(82, 132, 204, 0.24), inset 0 -1px 2px rgba(255, 255, 255, 0.7), 0 6px 14px rgba(132, 155, 210, 0.22);
+  transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease), transform 0.2s var(--ease);
 }
-.icon-candy:hover { transform: translateY(-1px); }
+.sky-toggle:hover { transform: translateY(-1px); }
+.sky-scene { position: absolute; inset: 0; pointer-events: none; }
+.sky-clouds, .sky-stars {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transition: opacity 0.35s var(--ease), transform 0.4s var(--ease);
+}
+.sky-clouds { opacity: 1; transform: translateY(0); }
+.sky-stars { opacity: 0; transform: translateY(6px); }
+.sky-thumb {
+  position: relative; z-index: 2;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35), inset 0 2px 3px #fff;
+  transform: translateX(0);
+  transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1), background 0.35s, box-shadow 0.35s;
+}
+.thumb-sun, .thumb-moon {
+  position: absolute; width: 20px; height: 20px;
+  transition: opacity 0.3s ease, transform 0.4s var(--ease);
+}
+.thumb-sun { opacity: 1; transform: scale(1) rotate(0deg); }
+.thumb-moon { opacity: 0; transform: scale(0.5) rotate(-35deg); }
+
+[data-theme="dark"] .sky-toggle {
+  background: linear-gradient(135deg, #252A54 0%, #3F3675 60%, #583B7E 100%);
+  box-shadow: inset 0 2px 6px rgba(8, 10, 26, 0.55), 0 6px 16px rgba(10, 12, 32, 0.42);
+}
+[data-theme="dark"] .sky-clouds { opacity: 0; transform: translateY(-6px); }
+[data-theme="dark"] .sky-stars { opacity: 1; transform: translateY(0); }
+[data-theme="dark"] .sky-thumb {
+  transform: translateX(26px);
+  background: #2C2F57;
+  box-shadow: 0 3px 12px rgba(253, 230, 138, 0.32), inset 0 1.5px 2px rgba(255, 255, 255, 0.22);
+}
+[data-theme="dark"] .thumb-sun { opacity: 0; transform: scale(0.5) rotate(45deg); }
+[data-theme="dark"] .thumb-moon { opacity: 1; transform: scale(1) rotate(0deg); }
 
 /* Views */
 .view { display: none; animation: fadeUp 0.32s var(--ease); }

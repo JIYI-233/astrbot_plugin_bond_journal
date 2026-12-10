@@ -142,7 +142,8 @@
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
-    $("themeToggle").textContent = theme === "dark" ? "☀" : "☾";
+    const toggle = $("themeToggle");
+    if (toggle) toggle.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
     safeStorageSet("bj_theme", theme);
   }
 

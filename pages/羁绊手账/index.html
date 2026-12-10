@@ -34,10 +34,36 @@
 
       <div class="nav-actions">
         <button id="flushBtn" class="weather-pill" title="点击立即结算缓冲区对话">
-          <span class="weather-dot">☀</span>
+          <svg class="weather-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" fill="#F59E0B"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
           <span>待结算 <strong id="pendingNum">0</strong></span>
         </button>
-        <button id="themeToggle" class="icon-candy" title="切换昼夜云端模式">☾</button>
+        <button id="themeToggle" class="sky-toggle" role="switch" aria-checked="false" title="切换晨雾晴空 / 星梦夜空">
+          <span class="sky-scene">
+            <svg class="sky-clouds" viewBox="0 0 56 32" fill="none" aria-hidden="true">
+              <circle cx="38" cy="19" r="5.5" fill="rgba(255,255,255,0.88)"/>
+              <circle cx="44" cy="20" r="4.2" fill="rgba(255,255,255,0.88)"/>
+              <circle cx="33.5" cy="21" r="3.6" fill="rgba(255,255,255,0.82)"/>
+            </svg>
+            <svg class="sky-stars" viewBox="0 0 56 32" fill="none" aria-hidden="true">
+              <path d="M14 9l1.2 2.8L18 13l-2.8 1.2L14 17l-1.2-2.8L10 13l2.8-1.2L14 9z" fill="#FFF3C4"/>
+              <circle cx="22" cy="21" r="1.5" fill="#FBCFE8"/>
+              <circle cx="25" cy="10" r="1.1" fill="#BAE6FD"/>
+            </svg>
+          </span>
+          <span class="sky-thumb">
+            <svg class="thumb-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="7" fill="url(#sunG)"/>
+              <defs><radialGradient id="sunG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFF7D6"/><stop offset="60%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F59E0B"/></radialGradient></defs>
+            </svg>
+            <svg class="thumb-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M16.8 14.6A6.6 6.6 0 0 1 9.4 7.2a6.6 6.6 0 1 0 7.4 7.4z" fill="url(#moonG)"/>
+              <defs><linearGradient id="moonG" x1="6" y1="6" x2="18" y2="18"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="100%" stop-color="#FDE68A"/></linearGradient></defs>
+            </svg>
+          </span>
+        </button>
       </div>
     </header>
 
