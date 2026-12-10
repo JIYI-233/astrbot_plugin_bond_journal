@@ -186,8 +186,9 @@ class BondJournalPlugin(Star):
     # ------------------------------------------------------------------
     # Commands
     # ------------------------------------------------------------------
-    @filter.command("好感", alias={"羁绊", "好感度"})
+    @filter.regex(r"^\s*/?(?:好感|羁绊|好感度)\s*$")
     async def cmd_bond_card(self, event: AstrMessageEvent):
+        event.stop_event()
         role_key, user_id, nickname, scope, group_id = self._resolve_identity(event)
         profile = self.engine.storage.get_or_create_profile(
             role_key, user_id, nickname=nickname, scope=scope, group_id=group_id
@@ -231,8 +232,9 @@ class BondJournalPlugin(Star):
             render_profile_card_text(profile, stages, effective_mood=eff_mood, milestones=milestones, events=events)
         )
 
-    @filter.command("好感档案", alias={"查看印象", "关系档案"})
+    @filter.regex(r"^\s*/?(?:好感档案|查看印象|关系档案)\s*$")
     async def cmd_bond_archive_text(self, event: AstrMessageEvent):
+        event.stop_event()
         role_key, user_id, nickname, scope, group_id = self._resolve_identity(event)
         profile = self.engine.storage.get_or_create_profile(
             role_key, user_id, nickname=nickname, scope=scope, group_id=group_id
@@ -245,8 +247,9 @@ class BondJournalPlugin(Star):
             render_profile_card_text(profile, stages, effective_mood=eff_mood, milestones=milestones, events=events)
         )
 
-    @filter.command("好感榜", alias={"羁绊榜"})
+    @filter.regex(r"^\s*/?(?:好感榜|羁绊榜)\s*$")
     async def cmd_leaderboard(self, event: AstrMessageEvent):
+        event.stop_event()
         role_key, _uid, _nick, _scope, group_id = self._resolve_identity(event)
         profiles = self.engine.storage.list_profiles(role_key=role_key, group_id=group_id or None, limit=10)
         stages = self.engine.storage.load_stages()
